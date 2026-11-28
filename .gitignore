@@ -3,3 +3,9 @@ test-results/
 playwright-report/
 bin/
 obj/
+
+# Apresentação final: arquivos intermediários do vídeo (refeitos por gravar-demo.mjs e pelo HyperFrames)
+apresentacao-final/video/bruto/
+apresentacao-final/video/hf/assets/
+apresentacao-final/video/hf/.hyperframes/
+apresentacao-final/video/hf/render.log

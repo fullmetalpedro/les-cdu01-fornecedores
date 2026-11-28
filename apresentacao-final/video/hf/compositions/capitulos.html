@@ -1,0 +1,83 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: Inter, sans-serif;
+      pointer-events: none;
+    }
+    .cap {
+      position: absolute;
+      left: 56px;
+      bottom: 56px;
+    }
+    .cap-cartao {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      padding: 20px 30px 20px 20px;
+      background: #0f1b2b;
+      border-left: 6px solid #2f6ea8;
+      border-radius: 14px;
+      box-shadow: 0 24px 60px -20px rgba(15, 27, 43, 0.6);
+      color: #ffffff;
+    }
+    .cap-num {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #2f6ea8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      font-weight: 900;
+      flex: none;
+    }
+    .cap-titulo {
+      font-size: 34px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .cap-sub {
+      margin-top: 4px;
+      font-size: 28px;
+      color: #dae2eb;
+    }
+  </style>
+  <!-- Início de cada capítulo = segundos desde o começo da gravação (bruto/capitulos.json). -->
+  <div id="root" data-composition-id="capitulos" data-width="1920" data-height="1080">
+    <div id="cap1" class="cap clip" data-start="1.75" data-duration="5">
+      <div class="cap-cartao"><div class="cap-num">1</div><div><div class="cap-titulo">Consulta</div><div class="cap-sub">Parâmetros isolados, combinados e sem resultado (E3)</div></div></div>
+    </div>
+    <div id="cap2" class="cap clip" data-start="14.57" data-duration="5">
+      <div class="cap-cartao"><div class="cap-num">2</div><div><div class="cap-titulo">Opção Novo</div><div class="cap-sub">Habilitada após a consulta e desabilitada ao mudar um parâmetro (P1.3)</div></div></div>
+    </div>
+    <div id="cap3" class="cap clip" data-start="23.52" data-duration="5">
+      <div class="cap-cartao"><div class="cap-num">3</div><div><div class="cap-titulo">Inclusão</div><div class="cap-sub">Código gerado pelo sistema e status ATIVO (P8.1, P8.2)</div></div></div>
+    </div>
+    <div id="cap4" class="cap clip" data-start="44.94" data-duration="5">
+      <div class="cap-cartao"><div class="cap-num">4</div><div><div class="cap-titulo">Exceções E1 e E2</div><div class="cap-sub">Obrigatórios em branco e CNPJ de um fornecedor inativo</div></div></div>
+    </div>
+    <div id="cap5" class="cap clip" data-start="70.43" data-duration="5">
+      <div class="cap-cartao"><div class="cap-num">5</div><div><div class="cap-titulo">Visualizar e alterar</div><div class="cap-sub">Somente leitura (A1) e alteração com log (A3)</div></div></div>
+    </div>
+    <div id="cap6" class="cap clip" data-start="89.95" data-duration="5">
+      <div class="cap-cartao"><div class="cap-num">6</div><div><div class="cap-titulo">Inativar e ativar</div><div class="cap-sub">Primeiro sem categoria ou justificativa (E4), depois com o motivo</div></div></div>
+    </div>
+    <div id="cap7" class="cap clip" data-start="114.72" data-duration="5">
+      <div class="cap-cartao"><div class="cap-num">7</div><div><div class="cap-titulo">Registros no banco</div><div class="cap-sub">Fornecedores, históricos de status e log de transações (RNF0012)</div></div></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const inicios = [1.75, 14.57, 23.52, 44.94, 70.43, 89.95, 114.72];
+    inicios.forEach((inicio, i) => {
+      const cartao = `#cap${i + 1} .cap-cartao`;
+      tl.fromTo(cartao, { opacity: 0, x: -48 }, { opacity: 1, x: 0, duration: 0.55, ease: "power3.out" }, inicio);
+      tl.fromTo(`#cap${i + 1} .cap-num`, { scale: 0.4 }, { scale: 1, duration: 0.5, ease: "back.out(2)" }, inicio + 0.1);
+      tl.fromTo(cartao, { opacity: 1, x: 0 }, { opacity: 0, x: -48, duration: 0.45, ease: "power2.in" }, inicio + 4.45);
+    });
+    window.__timelines["capitulos"] = tl;
+  </script>
+</template>

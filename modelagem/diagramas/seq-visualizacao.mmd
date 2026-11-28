@@ -1,0 +1,31 @@
+---
+title: CDU01 - Sequência 2 - Visualizar fornecedor (A2, A1)
+---
+sequenceDiagram
+    autonumber
+    actor U as Usuário
+    participant T as Tela de cadastro (cadastro.js)
+    participant C as FornecedoresController
+    participant F as FachadaFornecedor
+    participant D as FornecedorDao
+    participant B as PostgreSQL
+
+    U->>T: seleciona um fornecedor e clica em Visualizar (P2)
+    T->>C: GET /api/fornecedores/{codigo} (A2.1)
+    Note over C: ExigePermissao(FORNECEDOR_CONSULTAR)
+    C->>F: ConsultarPorCodigo(codigo)
+    F->>D: ConsultarPorCodigo(codigo)
+    D->>B: SELECT ... WHERE f.codigo = @codigo
+    B-->>D: linha
+    D-->>F: Fornecedor ou null
+    alt fornecedor não existe
+        F--xC: FornecedorNaoEncontradoException
+        C-->>T: 404 {mensagens}
+        T-->>U: alerta "Não foi possível carregar o fornecedor"
+    else encontrado
+        F-->>C: Fornecedor
+        C-->>T: 200 FornecedorModelo
+        T-->>U: campos de P4 e o status, todos em somente leitura, sem Salvar (A1.1)
+    end
+    U->>T: Cancelar
+    T-->>U: volta para a busca (A1.2)

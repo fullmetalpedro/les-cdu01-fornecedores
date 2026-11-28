@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CDU01 – Apresentação final</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ease: cubic-bezier(.65, 0, .35, 1);
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --navy: #0F1B2B;
+  --ink: #1B2430;
+  --muted: #5E6A7A;
+  --line: #D5DAE1;
+  --paper: #F4F5F7;
+  --white: #FFFFFF;
+  --primary: #1F4E79;
+  --primary-2: #2F6EA8;
+  --soft: #E8EFF6;
+  --ok: #067647;
+  --ok-soft: #ECFDF3;
+  --warn: #B54708;
+  --warn-soft: #FFFAEB;
+  --bad: #B42318;
+  --bad-soft: #FEF3F2;
+  --code-bg: #0F1B2B;
+  --code-ink: #D6DEE8;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: var(--navy); overflow: hidden; font-family: Inter, system-ui, sans-serif; color: var(--ink); }
+#viewport { position: fixed; inset: 0; display: grid; place-items: center; }
+#stage { width: 1920px; height: 1080px; position: relative; flex: none; background: var(--paper); overflow: hidden; }
+
+/* ---------- slide frame ---------- */
+.slide { position: absolute; inset: 0; padding: 64px 88px 96px; display: flex; flex-direction: column; gap: 32px; opacity: 0; visibility: hidden; transform: translateX(48px); transition: opacity .5s var(--ease), transform .5s var(--ease), visibility 0s linear .5s; }
+.slide.active { opacity: 1; visibility: visible; transform: none; transition: opacity .5s var(--ease), transform .5s var(--ease); }
+.slide.saiu { transform: translateX(-48px); }
+.topo { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
+.kicker { font-size: 18px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--primary-2); margin-bottom: 10px; }
+h2 { margin: 0; font-size: 54px; line-height: 1.05; letter-spacing: -.02em; }
+.sub { margin: 10px 0 0; font-size: 22px; color: var(--muted); max-width: 1200px; line-height: 1.45; }
+.rodape { position: absolute; left: 88px; right: 88px; bottom: 34px; display: flex; justify-content: space-between; font-size: 15px; color: var(--muted); }
+#progresso { position: absolute; left: 0; bottom: 0; height: 5px; background: var(--primary-2); transition: width .5s var(--ease); }
+
+/* entrada: cada .a sobe com atraso --d (em segundos) */
+.a { opacity: 0; }
+.slide.run .a { animation: subir .7s var(--ease-out) both; animation-delay: calc(var(--d, 0) * 1s); }
+@keyframes subir { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+
+/* passos: [data-step] aparece quando o passo atual chega nele */
+[data-step] { opacity: 0; transform: translateY(14px); transition: opacity .45s var(--ease), transform .45s var(--ease); }
+[data-step].shown { opacity: 1; transform: none; }
+[data-step].fica-oculto { opacity: 0 !important; }
+
+/* ---------- cartões, pílulas ---------- */
+.card { background: var(--white); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 18px 40px -28px rgba(15, 27, 43, .35); }
+.pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font-size: 16px; font-weight: 700; white-space: nowrap; }
+.pill::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+.pill.ok { background: var(--ok-soft); color: var(--ok); }
+.pill.parcial { background: var(--warn-soft); color: var(--warn); }
+.pill.nao { background: var(--bad-soft); color: var(--bad); }
+.mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+code.inline { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .86em; background: var(--soft); color: var(--primary); padding: 2px 8px; border-radius: 6px; }
+
+/* ---------- código ---------- */
+.codigo { background: var(--code-bg); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 24px 50px -30px rgba(15, 27, 43, .6); min-height: 0; }
+.codigo .arquivo { display: flex; align-items: center; gap: 10px; padding: 14px 22px; font: 600 16px "JetBrains Mono", monospace; color: #8FA3BA; border-bottom: 1px solid #1E2E44; }
+.codigo .arquivo::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--primary-2); box-shadow: 18px 0 0 #3E5673, 36px 0 0 #3E5673; margin-right: 40px; }
+.codigo pre { margin: 0; padding: 16px 0; font: 400 19px/1.6 "JetBrains Mono", monospace; font-variant-ligatures: none; color: var(--code-ink); overflow: hidden; }
+.cadeia .codigo pre { font-size: 21px; }
+.codigo.menor pre { font-size: 17px; }
+.ln { display: block; padding: 0 22px; white-space: pre; border-left: 4px solid transparent; transition: background-color .35s var(--ease), opacity .35s var(--ease), border-color .35s var(--ease); }
+.codigo.foco .ln { opacity: .38; }
+.codigo.foco .ln.on { opacity: 1; background: rgba(47, 110, 168, .28); border-left-color: #5FA8F0; }
+.tk-k { color: #7FB5FF; }
+.tk-t { color: #F5C26B; }
+.tk-s { color: #9BDB9B; }
+.tk-c { color: #6F8299; font-style: italic; }
+.tk-n { color: #F49C8C; }
+
+/* ---------- slide 1: pedido x realizado ---------- */
+.tabela-pedido { display: grid; grid-template-columns: 70px 430px 330px 1fr; column-gap: 28px; align-items: start; }
+.tabela-pedido .cab { font-size: 15px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding-bottom: 12px; border-bottom: 2px solid var(--line); }
+.linha-pedido { display: contents; }
+.linha-pedido > div { padding: 18px 0; border-bottom: 1px solid var(--line); }
+.num { font-size: 34px; font-weight: 800; color: var(--primary-2); line-height: 1; }
+.item-titulo { font-size: 22px; font-weight: 700; line-height: 1.25; }
+.item-det { font-size: 16px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+.pills { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.falta { font-size: 18px; line-height: 1.45; color: var(--ink); }
+.falta b { color: var(--warn); }
+
+/* ---------- slide 2: demonstração ---------- */
+.demo { display: grid; grid-template-columns: 1fr 520px; gap: 36px; flex: 1; min-height: 0; }
+.tela-video { background: #000; border-radius: 16px; overflow: hidden; position: relative; box-shadow: 0 30px 60px -30px rgba(15, 27, 43, .7); display: grid; place-items: center; }
+.tela-video video { width: 100%; height: 100%; object-fit: contain; display: block; }
+.tela-video .sem-video { color: #8FA3BA; font-size: 22px; text-align: center; padding: 40px; }
+.roteiro { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.roteiro li { display: grid; grid-template-columns: 40px 1fr; gap: 14px; padding: 14px 16px; border-radius: 12px; font-size: 18px; line-height: 1.35; color: var(--muted); transition: background-color .4s var(--ease), color .4s var(--ease); cursor: pointer; }
+.roteiro li .n { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #E5E8ED; font-weight: 700; font-size: 16px; transition: background-color .4s var(--ease), color .4s var(--ease); }
+.roteiro li b { color: var(--ink); font-weight: 600; }
+.roteiro li.atual { background: var(--white); color: var(--ink); box-shadow: 0 10px 30px -18px rgba(15, 27, 43, .45); }
+.roteiro li.atual .n { background: var(--primary); color: #fff; }
+.roteiro li.feito .n { background: var(--ok-soft); color: var(--ok); }
+
+/* ---------- fluxo (fachada) ---------- */
+.fluxo { display: flex; align-items: center; gap: 0; position: relative; }
+.no { flex: 1; text-align: center; padding: 16px 10px; border-radius: 14px; background: var(--white); border: 2px solid var(--line); font-size: 18px; font-weight: 700; color: var(--muted); transition: border-color .4s var(--ease), color .4s var(--ease), background-color .4s var(--ease), transform .4s var(--ease); }
+.no small { display: block; font-size: 14px; font-weight: 500; margin-top: 4px; }
+.no.on { border-color: var(--primary-2); color: var(--primary); background: var(--soft); transform: translateY(-4px); }
+.no.erro { border-color: var(--bad); color: var(--bad); background: var(--bad-soft); }
+.seta { width: 46px; height: 2px; background: var(--line); position: relative; flex: none; }
+.seta::after { content: ""; position: absolute; right: -2px; top: -5px; border: 6px solid transparent; border-left: 8px solid var(--line); }
+.legenda { min-height: 64px; font-size: 22px; line-height: 1.45; position: relative; }
+.legenda > div { position: absolute; inset: 0; }
+.legenda b { color: var(--primary); }
+
+.duas { display: grid; gap: 28px; flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+
+/* cadeia de erros */
+.cadeia { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+.elo { display: flex; flex-direction: column; gap: 12px; }
+.elo .titulo-elo { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; }
+.elo .titulo-elo span { width: 30px; height: 30px; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; font-size: 15px; }
+.elo p { margin: 0; font-size: 17px; line-height: 1.45; color: var(--muted); }
+.alerta-tela { display: flex; gap: 14px; align-items: flex-start; background: var(--bad-soft); border: 1px solid var(--bad); color: var(--bad); border-radius: 10px; padding: 16px 18px; font-size: 18px; }
+.alerta-tela strong { display: block; color: var(--ink); margin-bottom: 4px; }
+
+/* sql gerado */
+.sql-gerado { font: 400 19px/1.6 "JetBrains Mono", monospace; font-variant-ligatures: none; background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px; white-space: pre-wrap; color: var(--ink); min-height: 160px; }
+.sql-gerado .w { color: var(--primary-2); font-weight: 600; }
+.troca { position: relative; }
+.troca > [data-step] { position: absolute; inset: 0 0 auto 0; }
+
+/* json do log */
+.json { font-variant-ligatures: none; font: 400 17px/1.6 "JetBrains Mono", monospace; background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; white-space: pre; color: var(--ink); overflow: hidden; }
+.json .ch { color: var(--primary-2); }
+.json .mud { background: #FFF3C4; border-radius: 4px; }
+
+/* nova regra */
+.proposta { border: 2px dashed var(--primary-2); border-radius: 18px; padding: 6px; position: relative; }
+.proposta::before { content: "Proposta — não implementada"; position: absolute; top: -16px; left: 24px; background: var(--paper); padding: 0 10px; font-size: 15px; font-weight: 700; color: var(--primary-2); letter-spacing: .06em; text-transform: uppercase; }
+.ln.nova { background: rgba(6, 118, 71, .32); border-left-color: #5BD69A; }
+.grade-classes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 12px; }
+.classe { padding: 28px 28px; min-height: 196px; border-radius: 14px; border: 1px solid var(--line); background: var(--white); }
+.classe .nome { font: 600 21px "JetBrains Mono", monospace; }
+.classe .por { font-size: 18px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+.classe.cria { border: 2px solid var(--ok); background: var(--ok-soft); }
+.classe.muda { border: 2px solid var(--warn); background: var(--warn-soft); }
+.classe .marca { font-size: 14px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.classe.cria .marca { color: var(--ok); }
+.classe.muda .marca { color: var(--warn); }
+.padroes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: auto; }
+.padrao { padding: 26px 26px; min-height: 210px; border-radius: 14px; background: var(--navy); color: #fff; }
+.padrao b { display: block; font-size: 26px; margin-bottom: 6px; color: #9CC7F5; }
+.padrao span { font-size: 19px; line-height: 1.45; color: #C9D4E2; }
+
+/* diagramas */
+.diagramas { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; gap: 18px; flex: 1; min-height: 0; }
+.diagramas figure { margin: 0; background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 6px; cursor: zoom-in; min-height: 0; transition: transform .3s var(--ease), box-shadow .3s var(--ease); }
+.diagramas figure:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -24px rgba(15, 27, 43, .5); }
+.diagramas figure.grande { grid-row: span 2; }
+.diagramas img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+.diagramas figcaption { font-size: 16px; font-weight: 600; color: var(--muted); text-align: center; }
+#ampliado { position: absolute; inset: 0; background: rgba(15, 27, 43, .86); display: grid; place-items: center; padding: 40px; z-index: 50; opacity: 0; pointer-events: none; transition: opacity .35s var(--ease); cursor: zoom-out; }
+#ampliado.aberto { opacity: 1; pointer-events: auto; }
+#ampliado img { max-width: 100%; max-height: 100%; background: #fff; border-radius: 12px; padding: 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+
+<!-- =========================================================== 1 -->
+<section class="slide" data-titulo="Pedido × realizado">
+  <div class="topo a">
+    <div>
+      <div class="kicker">CDU01 Manter Cadastro de Fornecedores · Apresentação final</div>
+      <h2>Pedido × realizado</h2>
+    </div>
+    <div class="pills" style="flex-direction:row;gap:12px">
+      <span class="pill ok">Feito</span><span class="pill parcial">Feito parcialmente</span><span class="pill nao">Não feito</span>
+    </div>
+  </div>
+
+  <div class="tabela-pedido">
+    <div class="cab a" style="--d:.15">#</div>
+    <div class="cab a" style="--d:.15">Item do trabalho final</div>
+    <div class="cab a" style="--d:.15">Situação</div>
+    <div class="cab a" style="--d:.15">O que falta e por quê</div>
+
+    <div class="linha-pedido">
+      <div class="a" style="--d:.3"><span class="num">1</span></div>
+      <div class="a" style="--d:.3"><div class="item-titulo">Operações do caso de uso</div><div class="item-det">Consulta, inclusão, visualização, alteração, inativação e ativação, com banco de dados</div></div>
+      <div class="a pills" style="--d:.4"><span class="pill ok">Feito</span></div>
+      <div class="a falta" style="--d:.45">Nada falta. As seis operações passam pelas telas, pela API e pelo PostgreSQL.</div>
+    </div>
+
+    <div class="linha-pedido">
+      <div class="a" style="--d:.55"><span class="num">2</span></div>
+      <div class="a" style="--d:.55"><div class="item-titulo">Regras RN0081 a RN0086 e requisitos RNF0011, RNF0012, RNF0013 e RNF0081</div></div>
+      <div class="a pills" style="--d:.65"><span class="pill ok">RN0081 a RN0085</span><span class="pill parcial">RN0086</span><span class="pill ok">RNF0011, 12, 13 e 81</span></div>
+      <div class="a falta" style="--d:.7"><b>RN0086:</b> exige o fornecedor ativo na entrada em estoque, que é outro caso de uso e não existe no sistema. O status ATIVO/INATIVO já é gravado e a chave estrangeira da entrada em estoque está prevista no DDL (decisão D11). <b>RNF0011:</b> medido com os 6 fornecedores de teste, até 0,38 s por consulta. Não houve teste com grande volume.</div>
+    </div>
+
+    <div class="linha-pedido">
+      <div class="a" style="--d:.8"><span class="num">3</span></div>
+      <div class="a" style="--d:.8"><div class="item-titulo">Fluxos de exceção E1 a E4</div><div class="item-det">Obrigatórios, CNPJ já cadastrado, nenhum encontrado, motivo não informado</div></div>
+      <div class="a pills" style="--d:.9"><span class="pill ok">Feito</span></div>
+      <div class="a falta" style="--d:.95">Nada falta. E1 e E4 são verificados na tela e repetidos no servidor. E2 vale também para fornecedor inativo.</div>
+    </div>
+
+    <div class="linha-pedido">
+      <div class="a" style="--d:1.05"><span class="num">4</span></div>
+      <div class="a" style="--d:1.05"><div class="item-titulo">Design patterns da disciplina</div><div class="item-det">MVC, Facade, Strategy e DAO</div></div>
+      <div class="a pills" style="--d:1.15"><span class="pill ok">Feito</span></div>
+      <div class="a falta" style="--d:1.2">Nada falta. Controle → Fachada → Strategies (7 regras) → DAOs, com o domínio como Model e as telas como View.</div>
+    </div>
+
+    <div class="linha-pedido">
+      <div class="a" style="--d:1.3"><span class="num">5</span></div>
+      <div class="a" style="--d:1.3"><div class="item-titulo">Diagramas de classes e de sequência</div></div>
+      <div class="a pills" style="--d:1.4"><span class="pill ok">Classes</span><span class="pill ok">Sequência</span></div>
+      <div class="a falta" style="--d:1.45">Nada falta. Classes de domínio (Etapa 2) e cinco diagramas de sequência: consulta, visualização, inclusão, alteração e inativação/ativação.</div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== 2 -->
+<section class="slide" data-titulo="Demonstração" data-video="demo.mp4">
+  <div class="topo a">
+    <div>
+      <div class="kicker">2 · Demonstração</div>
+      <h2>A aplicação em funcionamento</h2>
+    </div>
+  </div>
+  <div class="demo">
+    <div class="tela-video a" style="--d:.2">
+      <video id="videoDemo" preload="metadata" controls playsinline></video>
+      <div class="sem-video" hidden>Coloque o vídeo da demonstração em <code class="inline">apresentacao-final/demo.mp4</code></div>
+    </div>
+    <ol class="roteiro a" style="--d:.35" id="roteiro">
+      <li data-inicio="0"><span class="n">1</span><span><b>Consulta</b> com parâmetros isolados, combinados e sem resultado (E3)</span></li>
+      <li><span class="n">2</span><span><b>Novo</b> habilitado após a consulta e desabilitado ao mudar um parâmetro (P1.3)</span></li>
+      <li><span class="n">3</span><span><b>Inclusão</b> com código gerado e status ATIVO (P8.1, P8.2)</span></li>
+      <li><span class="n">4</span><span><b>E1</b> campos obrigatórios em branco e <b>E2</b> CNPJ de um fornecedor inativo</span></li>
+      <li><span class="n">5</span><span><b>Visualização</b> somente leitura (A1) e <b>alteração</b> (A3)</span></li>
+      <li><span class="n">6</span><span><b>Inativação e ativação</b>, com a tentativa sem categoria ou justificativa (E4)</span></li>
+      <li><span class="n">7</span><span><b>Registros no banco</b> e o log de transações (RNF0012)</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- =========================================================== 3 -->
+<section class="slide" data-titulo="Fachada: operações">
+  <div class="topo a">
+    <div>
+      <div class="kicker">3 · Código da Fachada</div>
+      <h2>O que a Fachada oferece ao controle</h2>
+      <p class="sub">O controller não tem regra nenhuma: confere a permissão, converte o modelo da tela em classe de domínio e chama um método da fachada.</p>
+    </div>
+  </div>
+  <div class="duas" style="grid-template-columns: 1.08fr 1fr">
+    <div class="codigo a foco" style="--d:.2" data-arquivo="Fachada/FachadaFornecedor.cs">
+<script type="text/plain">public sealed class FachadaFornecedor(
+    Conexao conexao, FornecedorDao fornecedorDao, HistoricoStatusDao historicoDao,
+    LogTransacaoDao logDao, DominioDao dominioDao)
+{
+@1|    public Task<Dominios> ConsultarDominios() => dominioDao.Consultar();
+@2|    public Task<IReadOnlyList<Fornecedor>> Consultar(FiltroFornecedor filtro) => ...
+@3|    public async Task<Fornecedor> ConsultarPorCodigo(string codigo) => ...
+@4|    public async Task<Fornecedor> Incluir(Fornecedor fornecedor, string usuario)
+@5|    public async Task<Fornecedor> Alterar(Fornecedor fornecedor, string usuario)
+@6|    public async Task Inativar(string codigo, Inativacao inativacao)
+@7|    public async Task Ativar(string codigo, Ativacao ativacao)
+}</script>
+    </div>
+    <div class="card a" style="--d:.35; padding: 8px 0">
+      <table style="width:100%; border-collapse: collapse; font-size: 18px">
+        <thead><tr style="color:var(--muted); font-size:14px; letter-spacing:.08em; text-transform:uppercase">
+          <th style="text-align:left; padding:14px 24px">Operação</th><th style="text-align:left; padding:14px 8px">Requisição da tela</th><th style="text-align:left; padding:14px 24px 14px 8px">Caso de uso</th></tr></thead>
+        <tbody class="mono" style="font-size:16px">
+          <tr data-step="1"><td style="padding:10px 24px">ConsultarDominios</td><td>GET /api/dominios</td><td style="font-family:Inter">combos (RNF0013)</td></tr>
+          <tr data-step="2"><td style="padding:10px 24px">Consultar</td><td>GET /api/fornecedores?…</td><td style="font-family:Inter">P1, RF0085</td></tr>
+          <tr data-step="3"><td style="padding:10px 24px">ConsultarPorCodigo</td><td>GET /api/fornecedores/{codigo}</td><td style="font-family:Inter">A2</td></tr>
+          <tr data-step="4"><td style="padding:10px 24px">Incluir</td><td>POST /api/fornecedores</td><td style="font-family:Inter">P5 a P8</td></tr>
+          <tr data-step="5"><td style="padding:10px 24px">Alterar</td><td>PUT /api/fornecedores/{codigo}</td><td style="font-family:Inter">A3</td></tr>
+          <tr data-step="6"><td style="padding:10px 24px">Inativar</td><td>POST …/{codigo}/inativacao</td><td style="font-family:Inter">A4</td></tr>
+          <tr data-step="7"><td style="padding:10px 24px">Ativar</td><td>POST …/{codigo}/ativacao</td><td style="font-family:Inter">A5</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="codigo menor a" style="--d:.5" data-arquivo="Controle/FornecedoresController.cs">
+<script type="text/plain">[HttpPost]
+[ExigePermissao(Permissao.Incluir)]
+public async Task<FornecedorModelo> Incluir(FornecedorModelo fornecedor) =>
+    FornecedorModelo.De(await fachada.Incluir(fornecedor.ParaDominio(), usuario.Nome));</script>
+  </div>
+</section>
+
+<!-- =========================================================== 4 -->
+<section class="slide" data-titulo="Fachada: percurso">
+  <div class="topo a">
+    <div>
+      <div class="kicker">3 · Código da Fachada</div>
+      <h2>Uma inclusão, da chegada ao retorno</h2>
+    </div>
+  </div>
+  <div class="fluxo a" style="--d:.15" data-fluxo>
+    <div class="no" data-nos="1 6">Tela<small>cadastro.js</small></div><div class="seta"></div>
+    <div class="no" data-nos="1 6">Controller<small>permissão e conversão</small></div><div class="seta"></div>
+    <div class="no" data-nos="2 3 4 5 6">FachadaFornecedor<small>Incluir</small></div><div class="seta"></div>
+    <div class="no" data-nos="2 3">Strategies<small>6 regras de cadastro</small></div><div class="seta"></div>
+    <div class="no" data-nos="4 5">DAOs<small>FornecedorDao, LogTransacaoDao</small></div><div class="seta"></div>
+    <div class="no" data-nos="4 5">PostgreSQL<small>uma transação</small></div>
+  </div>
+  <div class="legenda a" style="--d:.25">
+    <div data-step="1"><b>1.</b> A tela envia <code class="inline">POST /api/fornecedores</code>. O controller confere a permissão FORNECEDOR_INCLUIR e chama <code class="inline">fachada.Incluir</code>.</div>
+    <div data-step="2"><b>2.</b> Antes de gravar qualquer coisa, a fachada monta a lista de regras da operação e chama <code class="inline">Validar</code>.</div>
+    <div data-step="3"><b>3.</b> <code class="inline">Validar</code> roda cada strategy e junta as mensagens. Se houver alguma, lança <code class="inline">RegraDeNegocioException</code> e nada é gravado.</div>
+    <div data-step="4"><b>4.</b> Todas passaram: só agora o DAO é chamado, dentro de <code class="inline">EmTransacao</code>. O banco gera o código FOR-… e o status ATIVO.</div>
+    <div data-step="5"><b>5.</b> Na mesma transação, o log da inclusão é gravado (RNF0012). Se algo falhar, nada fica no banco.</div>
+    <div data-step="6"><b>6.</b> A fachada devolve o fornecedor com o código. O controller responde 200 e a tela mostra a mensagem de sucesso com o código.</div>
+  </div>
+  <div class="duas" style="grid-template-columns: 1fr 1fr">
+    <div class="codigo a foco" style="--d:.35" data-arquivo="Fachada/FachadaFornecedor.cs · Incluir">
+<script type="text/plain">@1|public async Task<Fornecedor> Incluir(Fornecedor fornecedor,
+@1|    string usuario)
+{
+@2|    await Validar(await RegrasDeCadastro(), fornecedor);
+@4 5|    await conexao.EmTransacao(async () =>
+    {
+@4|        fornecedor.Codigo = await fornecedorDao.Incluir(fornecedor);
+@5|        await RegistrarLog(TipoOperacao.Inclusao, fornecedor,
+@5|            dadosAnteriores: null, usuario);
+    });
+@6|    return fornecedor;
+}</script>
+    </div>
+    <div class="codigo a foco" style="--d:.45" data-arquivo="Fachada/FachadaFornecedor.cs · regras">
+<script type="text/plain">@2|private async Task<IStrategy<Fornecedor>[]> RegrasDeCadastro() =>
+@2|[ new ValidarDadosObrigatorios(), new ValidarTamanhos(),
+@2|  new ValidarFormatos(), new ValidarCamposNumericos(),
+@2|  await RegraDosDominios(), new ValidarCnpjUnico(fornecedorDao) ];
+
+@3|private static async Task Validar<T>(IEnumerable<IStrategy<T>> regras,
+@3|    T entidade)
+{
+    var mensagens = new List<string>();
+@3|    foreach (var regra in regras)
+@3|        if (await regra.Processar(entidade) is { } mensagem)
+@3|            mensagens.Add(mensagem);
+@3|    if (mensagens.Count > 0)
+@3|        throw new RegraDeNegocioException(mensagens);
+}</script>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== 5 -->
+<section class="slide" data-titulo="Fachada: erros até a tela">
+  <div class="topo a">
+    <div>
+      <div class="kicker">3 · Código da Fachada</div>
+      <h2>Como um erro de validação chega à tela</h2>
+      <p class="sub">As mensagens viajam como uma lista, sem perder nenhuma: a fachada junta, o filtro de exceções vira JSON, a tela mostra.</p>
+    </div>
+  </div>
+  <div class="cadeia">
+    <div class="elo" data-step="1">
+      <div class="titulo-elo"><span>1</span>Fachada lança</div>
+      <div class="codigo menor" data-arquivo="FachadaFornecedor.cs">
+<script type="text/plain">if (mensagens.Count > 0)
+    throw new
+      RegraDeNegocioException(
+        mensagens);</script>
+      </div>
+      <p>Uma exceção com todas as mensagens das strategies que falharam.</p>
+    </div>
+    <div class="elo" data-step="2">
+      <div class="titulo-elo"><span>2</span>Filtro responde 422</div>
+      <div class="codigo menor" data-arquivo="Controle/Filtros.cs">
+<script type="text/plain">RegraDeNegocioException erro =>
+  new UnprocessableEntityObjectResult(
+    new RespostaDeErro(
+      erro.Mensagens)),</script>
+      </div>
+      <p><code class="inline">TratadorDeExcecoes</code> transforma a exceção em <code class="inline">422 {"mensagens": [...]}</code>.</p>
+    </div>
+    <div class="elo" data-step="3">
+      <div class="titulo-elo"><span>3</span>api.js lança de novo</div>
+      <div class="codigo menor" data-arquivo="src/js/api.js">
+<script type="text/plain">if (!resposta.ok)
+  throw new Error(
+    conteudo?.mensagens?.join(" ")
+      ?? MENSAGEM_GENERICA);</script>
+      </div>
+      <p>Toda chamada à API passa por <code class="inline">requisitar</code>, que vira o JSON de erro num <code class="inline">Error</code>.</p>
+    </div>
+    <div class="elo" data-step="4">
+      <div class="titulo-elo"><span>4</span>A tela mostra</div>
+      <div class="codigo menor" data-arquivo="src/js/cadastro.js">
+<script type="text/plain">} catch (erro) {
+  exibirAlerta("Não foi possível
+    salvar o fornecedor",
+    `${erro.message} ...`);</script>
+      </div>
+      <p>O alerta aparece no topo do formulário e os dados digitados ficam onde estavam (E1, E2).</p>
+    </div>
+  </div>
+  <div class="alerta-tela" data-step="4" style="max-width: 1100px">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none;margin-top:2px"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+    <div><strong>Não foi possível salvar o fornecedor</strong>CNPJ já cadastrado para o fornecedor FOR-000003. Os dados já digitados foram mantidos.</div>
+  </div>
+</section>
+
+<!-- =========================================================== 6 -->
+<section class="slide" data-titulo="DAO: consulta">
+  <div class="topo a">
+    <div>
+      <div class="kicker">4 · Código do DAO</div>
+      <h2>Consulta com parâmetros isolados ou combinados (RF0085)</h2>
+      <p class="sub">Cada parâmetro é uma condição com o seu parâmetro SQL. Só entram no WHERE os que vieram preenchidos, ligados por AND.</p>
+    </div>
+  </div>
+  <div class="duas" style="grid-template-columns: 1.3fr 1fr">
+    <div class="codigo a foco" style="--d:.2" data-arquivo="Persistencia/FornecedorDao.cs">
+<script type="text/plain">public async Task<IReadOnlyList<Fornecedor>> Consultar(FiltroFornecedor filtro)
+{
+    await using var comando =
+        await conexao.CriarComando(SelecaoComNomesDosDominios);
+    var condicoes = new List<string>();
+@1 2 3|    foreach (var (condicao, parametro, valor) in CondicoesDoFiltro(filtro))
+    {
+@3|        if (string.IsNullOrWhiteSpace(valor)) continue;
+@1 2|        condicoes.Add(condicao);
+@1 2|        comando.Parameters.AddWithValue(parametro, valor.Trim());
+    }
+@1 2|    if (condicoes.Count > 0)
+@1 2|        comando.CommandText += " WHERE " + string.Join(" AND ", condicoes);
+    comando.CommandText += " ORDER BY f.codigo";
+    return await LerTodos(comando);
+}
+
+// CondicoesDoFiltro: (condição, parâmetro, valor) de cada campo da busca
+// código, nome fantasia, CNPJ e cidade seguem o mesmo formato
+@2|(ContemIgnorandoAcentos("f.razao_social", "@razao_social"), "razao_social",
+@2|    filtro.RazaoSocial),
+@1|("f.endereco_estado = @estado", "estado", filtro.Estado),
+@2|("f.status = @status", "status", filtro.Status?.ToString().ToUpperInvariant()),</script>
+    </div>
+    <div class="troca a" style="--d:.35">
+      <div data-step="1">
+        <div class="kicker">Isolado · Estado = SP</div>
+        <div class="sql-gerado"><span class="w">SELECT</span> f.*, … <span class="w">FROM</span> fornecedor f <span class="w">JOIN</span> …
+<span class="w">WHERE</span> f.endereco_estado = @estado
+<span class="w">ORDER BY</span> f.codigo</div>
+        <p class="sub" style="font-size:19px">Resultado: FOR-000001 e FOR-000002.</p>
+      </div>
+      <div data-step="2">
+        <div class="kicker">Combinado · Razão social "editora" + status Inativo</div>
+        <div class="sql-gerado"><span class="w">SELECT</span> f.*, … <span class="w">FROM</span> fornecedor f <span class="w">JOIN</span> …
+<span class="w">WHERE</span> unaccent(f.razao_social) <span class="w">ILIKE</span> '%' || unaccent(@razao_social) || '%'
+  <span class="w">AND</span> f.status = @status
+<span class="w">ORDER BY</span> f.codigo</div>
+        <p class="sub" style="font-size:19px">Resultado: FOR-000006. Valores sempre em parâmetros, nunca concatenados: não há SQL injection.</p>
+      </div>
+      <div data-step="3">
+        <div class="kicker">Sem filtros · status Todos</div>
+        <div class="sql-gerado"><span class="w">SELECT</span> f.*, … <span class="w">FROM</span> fornecedor f <span class="w">JOIN</span> …
+<span class="w">ORDER BY</span> f.codigo</div>
+        <p class="sub" style="font-size:19px">Os parâmetros vazios são pulados e não há WHERE: lista todos os fornecedores.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== 7 -->
+<section class="slide" data-titulo="DAO: gravação e transação">
+  <div class="topo a">
+    <div>
+      <div class="kicker">4 · Código do DAO</div>
+      <h2>Fornecedor, telefone e endereço numa única transação</h2>
+      <p class="sub">Telefone e endereço são colunas da tabela <code class="inline">fornecedor</code> (decisão D1): um INSERT grava os três, e o NOT NULL do banco garante que nenhum fica sem o outro.</p>
+    </div>
+  </div>
+  <div class="duas" style="grid-template-columns: 1fr 1fr">
+    <div class="codigo a foco" style="--d:.2" data-arquivo="Persistencia/FornecedorDao.cs · Incluir">
+<script type="text/plain">INSERT INTO fornecedor (
+@1|    razao_social, nome_fantasia, cnpj, email,
+@2|    telefone_tipo, telefone_ddd, telefone_numero,
+@3|    endereco_tipo_logradouro, endereco_logradouro, endereco_numero,
+@3|    endereco_complemento, endereco_bairro, endereco_cep,
+@3|    endereco_cidade, endereco_estado, endereco_pais)
+VALUES (@razao_social, @nome_fantasia, @cnpj, @email, ...)
+@1|RETURNING codigo
+
+@1|comando.Parameters.AddWithValue("razao_social", fornecedor.RazaoSocial);
+@2|comando.Parameters.AddWithValue("telefone_ddd", telefone.Ddd);
+@3|comando.Parameters.AddWithValue("endereco_cep", endereco.Cep);
+@1|return (string)(await comando.ExecuteScalarAsync())!;</script>
+    </div>
+    <div class="codigo a foco" style="--d:.35" data-arquivo="Persistencia/Conexao.cs">
+<script type="text/plain">public async Task<NpgsqlCommand> CriarComando(string sql) =>
+@4|    new(sql, await Abrir(), transacao);
+
+public async Task EmTransacao(Func<Task> operacao)
+{
+    var conexaoAberta = await Abrir();
+@4|    transacao = await conexaoAberta.BeginTransactionAsync();
+    try
+    {
+@4|        await operacao();
+@4|        await transacao.CommitAsync();
+    }
+    finally
+    {
+@5|        await transacao.DisposeAsync();
+        transacao = null;
+    }
+}</script>
+    </div>
+  </div>
+  <div class="legenda a" style="--d:.45; min-height: 70px">
+    <div data-step="1"><b>Fornecedor:</b> os dados cadastrais e o código, que o banco gera pela sequência (RNF0081) e devolve no <code class="inline">RETURNING</code>.</div>
+    <div data-step="2"><b>Telefone:</b> tipo, DDD e número, no mesmo INSERT (RN0081).</div>
+    <div data-step="3"><b>Endereço:</b> os nove campos, com o complemento opcional (RN0082).</div>
+    <div data-step="4"><b>Transação:</b> uma <code class="inline">Conexao</code> por requisição. Todo comando criado por qualquer DAO entra na transação aberta, e o COMMIT só acontece se a operação inteira terminou.</div>
+    <div data-step="5"><b>Erro no meio:</b> o <code class="inline">DisposeAsync</code> sem COMMIT desfaz tudo (ROLLBACK). Não sobra fornecedor sem log nem log sem fornecedor.</div>
+  </div>
+</section>
+
+<!-- =========================================================== 8 -->
+<section class="slide" data-titulo="DAO: log de transação">
+  <div class="topo a">
+    <div>
+      <div class="kicker">4 · Código do DAO</div>
+      <h2>Log de transação (RNF0012)</h2>
+      <p class="sub">Toda escrita grava data, hora, usuário, operação e os dados antes e depois, em JSON, dentro da mesma transação da operação.</p>
+    </div>
+  </div>
+  <div class="duas" style="grid-template-columns: 1fr 1fr">
+    <div style="display:flex; flex-direction:column; gap:22px; min-height:0">
+      <div class="codigo a foco" style="--d:.2" data-arquivo="Fachada/FachadaFornecedor.cs">
+<script type="text/plain">@1|private Task RegistrarLog(TipoOperacao operacao, Fornecedor fornecedor,
+@1|        string? dadosAnteriores, string usuario) =>
+@1|    logDao.Registrar(new LogTransacao(DateTimeOffset.UtcNow, usuario, operacao,
+@1|        fornecedor, dadosAnteriores, dadosNovos: ParaJson(fornecedor)));</script>
+      </div>
+      <div class="codigo a foco" style="--d:.3" data-arquivo="Persistencia/LogTransacaoDao.cs">
+<script type="text/plain">INSERT INTO log_transacao (data_hora, usuario, operacao,
+    fornecedor_codigo, dados_anteriores, dados_novos)
+VALUES (@data_hora, @usuario, @operacao, @fornecedor_codigo,
+    @dados_anteriores, @dados_novos)
+@2|comando.Parameters.AddWithValue("dados_anteriores", NpgsqlDbType.Jsonb,
+@2|    (object?)log.DadosAnteriores ?? DBNull.Value);
+@2|comando.Parameters.AddWithValue("dados_novos", NpgsqlDbType.Jsonb, log.DadosNovos);</script>
+      </div>
+    </div>
+    <div class="a" style="--d:.4; display:flex; flex-direction:column; gap:14px">
+      <div class="kicker" style="margin:0">Linha real do log após uma inativação</div>
+      <div class="json"><span class="ch">data_hora</span>         2026-11-28 16:14:10-03
+<span class="ch">usuario</span>           Ana Souza
+<span class="ch">operacao</span>          INATIVACAO
+<span class="ch">fornecedor_codigo</span> FOR-000002
+<span class="ch">dados_anteriores</span>  { "codigo": "FOR-000002",
+                      "razaoSocial": "Distribuidora Letra Viva S.A.",
+                      <span class="mud">"status": "ATIVO"</span>,
+                      "telefone": { "ddd": "19", ... },
+                      "endereco": { "cidade": "Campinas", ... } }
+<span class="ch">dados_novos</span>       { "codigo": "FOR-000002", ...,
+                      <span class="mud">"status": "INATIVO"</span>, ... }</div>
+      <div class="falta" data-step="2" style="font-size:19px">Na inclusão, <code class="inline">dados_anteriores</code> fica nulo. Na alteração, na inativação e na ativação, guarda o fornecedor como estava antes, lido do banco.</div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== 9 -->
+<section class="slide" data-titulo="Nova regra: onde entra">
+  <div class="topo a">
+    <div>
+      <div class="kicker">5 · Inclusão de uma nova regra</div>
+      <h2>"O CNPJ deve ter dígitos verificadores válidos"</h2>
+      <p class="sub">Regra hipotética, só explicada. Com Strategy, uma regra nova é uma classe nova mais uma linha na fachada.</p>
+    </div>
+  </div>
+  <div class="duas" style="grid-template-columns: 1.1fr 1fr">
+    <div class="proposta a" style="--d:.2; align-self:start" data-step="1">
+      <div class="codigo menor" data-arquivo="Negocio/ValidarDigitosCnpj.cs  (classe nova)">
+<script type="text/plain">public sealed class ValidarDigitosCnpj : IStrategy<Fornecedor>
+{
+    public Task<string?> Processar(Fornecedor fornecedor)
+    {
+        var cnpj = SemPontuacao(fornecedor.Cnpj);
+        // tamanho e formato já são de ValidarFormatos
+        if (cnpj.Length != 14) return Task.FromResult<string?>(null);
+        var valido = cnpj[12] - '0' == Digito(cnpj[..12])
+                  && cnpj[13] - '0' == Digito(cnpj[..13]);
+        return Task.FromResult<string?>(valido ? null
+            : "CNPJ com dígitos verificadores inválidos.");
+    }
+
+    // módulo 11 com pesos 2 a 9, da direita para a esquerda
+    private static int Digito(string baseDoCnpj) { ... }
+}</script>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:22px">
+      <div class="codigo a foco" style="--d:.35" data-arquivo="Fachada/FachadaFornecedor.cs  (uma linha)" data-step="2">
+<script type="text/plain">private async Task<IStrategy<Fornecedor>[]> RegrasDeCadastro() =>
+[
+    new ValidarDadosObrigatorios(),
+    new ValidarTamanhos(),
+    new ValidarFormatos(),
+@2+|    new ValidarDigitosCnpj(),
+    new ValidarCamposNumericos(),
+    await RegraDosDominios(),
+    new ValidarCnpjUnico(fornecedorDao),
+];</script>
+      </div>
+      <div class="falta" data-step="3" style="font-size:20px; line-height:1.5"><b style="color:var(--primary)">Na execução:</b> <code class="inline">Validar</code> já percorre a lista, então a regra roda na inclusão e na alteração. A mensagem segue o mesmo caminho dos outros erros até o alerta da tela (422). Um teste novo garante a regra.</div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== 10 -->
+<section class="slide" data-titulo="Nova regra: o que não muda">
+  <div class="topo a">
+    <div>
+      <div class="kicker">5 · Inclusão de uma nova regra</div>
+      <h2>Uma classe criada, uma linha alterada, o resto intacto</h2>
+    </div>
+  </div>
+  <div class="grade-classes">
+    <div class="classe cria a" style="--d:.15"><div class="marca">Criada</div><div class="nome">ValidarDigitosCnpj</div><div class="por">Implementa IStrategy&lt;Fornecedor&gt;</div></div>
+    <div class="classe muda a" style="--d:.2"><div class="marca">Uma linha</div><div class="nome">FachadaFornecedor</div><div class="por">Registra a regra em RegrasDeCadastro()</div></div>
+    <div class="classe a" style="--d:.3"><div class="marca">Não muda</div><div class="nome">IStrategy&lt;T&gt;</div><div class="por">O contrato continua o mesmo</div></div>
+    <div class="classe a" style="--d:.35"><div class="marca">Não muda</div><div class="nome">Outras 7 strategies</div><div class="por">Cada regra é independente</div></div>
+    <div class="classe a" style="--d:.4"><div class="marca">Não muda</div><div class="nome">FornecedoresController</div><div class="por">Só chama fachada.Incluir e Alterar</div></div>
+    <div class="classe a" style="--d:.45"><div class="marca">Não muda</div><div class="nome">TratadorDeExcecoes</div><div class="por">Já converte qualquer RegraDeNegocioException</div></div>
+    <div class="classe a" style="--d:.5"><div class="marca">Não muda</div><div class="nome">FornecedorDao, Conexao, LogTransacaoDao</div><div class="por">Nada novo é gravado</div></div>
+    <div class="classe a" style="--d:.55"><div class="marca">Não muda</div><div class="nome">Domínio, telas e api.js</div><div class="por">A tela já mostra qualquer lista de mensagens</div></div>
+  </div>
+  <div class="padroes">
+    <div class="padrao a" style="--d:.7"><b>Strategy</b><span>Cada regra é uma classe atrás de IStrategy. Regra nova é extensão, não alteração das existentes.</span></div>
+    <div class="padrao a" style="--d:.8"><b>Facade</b><span>A fachada é o único lugar que decide quais regras cada operação executa: por isso a única linha muda ali.</span></div>
+    <div class="padrao a" style="--d:.9"><b>MVC</b><span>Controller e telas não conhecem regras, só repassam a requisição e exibem as mensagens.</span></div>
+    <div class="padrao a" style="--d:1"><b>DAO</b><span>A persistência fica isolada: validar não grava nada, então os DAOs não são tocados.</span></div>
+  </div>
+</section>
+
+<!-- =========================================================== 11 -->
+<section class="slide" data-titulo="Diagramas">
+  <div class="topo a">
+    <div>
+      <div class="kicker">Diagramas do caso de uso</div>
+      <h2>Classes e sequências</h2>
+      <p class="sub">Clique num diagrama para ampliar.</p>
+    </div>
+  </div>
+  <div class="diagramas">
+    <figure class="a" style="--d:.15"><img src="../modelagem/diagramas/classes.png" alt="Diagrama de classes de domínio"><figcaption>Classes de domínio</figcaption></figure>
+    <figure class="a" style="--d:.25"><img src="../modelagem/diagramas/seq-consulta.png" alt="Sequência da consulta"><figcaption>Consulta (P1, E3)</figcaption></figure>
+    <figure class="a" style="--d:.3"><img src="../modelagem/diagramas/seq-visualizacao.png" alt="Sequência da visualização"><figcaption>Visualização (A2, A1)</figcaption></figure>
+    <figure class="a" style="--d:.35"><img src="../modelagem/diagramas/seq-inclusao.png" alt="Sequência da inclusão"><figcaption>Inclusão (P3 a P8, E1, E2)</figcaption></figure>
+    <figure class="a" style="--d:.4"><img src="../modelagem/diagramas/seq-alteracao.png" alt="Sequência da alteração"><figcaption>Alteração (A3)</figcaption></figure>
+    <figure class="a" style="--d:.45"><img src="../modelagem/diagramas/seq-inativacao-ativacao.png" alt="Sequência da inativação e da ativação"><figcaption>Inativação e ativação (A4, A5, E4)</figcaption></figure>
+  </div>
+  <div id="ampliado"><img alt=""></div>
+</section>
+
+<div class="rodape"><span>CDU01 Manter Cadastro de Fornecedores · LES FATEC 2026 · Pedro Paulo Sousa de Carlo e Pedro Araujo</span><span id="contador"></span></div>
+<div id="progresso"></div>
+</div></div>
+
+<script src="capitulos.js"></script>
+<script>
+/* ---------- código: linhas, passos (@1 2|) e cores ---------- */
+const PALAVRAS = /\b(public|private|static|async|await|return|new|var|if|else|throw|foreach|in|try|finally|sealed|class|record|using|const|string|int|bool|null|is|not|true|false|function|let|catch|for|SELECT|FROM|JOIN|WHERE|AND|INSERT|INTO|VALUES|RETURNING|UPDATE|SET|ORDER|BY|LIKE|ILIKE)\b/;
+function colorir(texto) {
+  const partes = texto.split(/("(?:[^"\\]|\\.)*"|`[^`]*`|'(?:[^'\\]|\\.)*'|\/\/.*$|\b[A-Za-z_][A-Za-z0-9_]*\b|\b\d+\b)/);
+  return partes.map((p, i) => {
+    const seguro = p.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    if (i % 2 === 0 || !p) return seguro;
+    if (/^\/\//.test(p)) return `<span class="tk-c">${seguro}</span>`;
+    if (/^["'`]/.test(p)) return `<span class="tk-s">${seguro}</span>`;
+    if (/^\d/.test(p)) return `<span class="tk-n">${seguro}</span>`;
+    if (PALAVRAS.test(p) && p.match(PALAVRAS)[0] === p) return `<span class="tk-k">${seguro}</span>`;
+    if (/^[A-Z][a-z]/.test(p)) return `<span class="tk-t">${seguro}</span>`;
+    return seguro;
+  }).join("");
+}
+for (const bloco of document.querySelectorAll("[data-arquivo]")) {
+  const fonte = bloco.querySelector("script[type='text/plain']");
+  const linhas = fonte.textContent.replace(/^\n/, "").replace(/\s+$/, "").split("\n");
+  const pre = document.createElement("pre");
+  for (const linha of linhas) {
+    const marca = linha.match(/^@([\d +]+)\|/);
+    const span = document.createElement("span");
+    span.className = "ln";
+    const texto = marca ? linha.slice(marca[0].length) : linha;
+    if (marca) {
+      const passos = marca[1].trim().split(/\s+/);
+      span.dataset.s = passos.map((p) => p.replace("+", "")).join(" ");
+      if (marca[1].includes("+")) span.dataset.nova = "";
+    }
+    span.innerHTML = colorir(texto) || " ";
+    pre.append(span);
+  }
+  const cabeca = document.createElement("div");
+  cabeca.className = "arquivo";
+  cabeca.textContent = bloco.dataset.arquivo;
+  fonte.replaceWith(cabeca, pre);
+}
+
+/* ---------- código cabe no painel: diminui a fonte até caber ---------- */
+function caberCodigo() {
+  for (const codigo of document.querySelectorAll(".codigo")) {
+    const pre = codigo.querySelector("pre");
+    pre.style.fontSize = "";
+    let tamanho = parseFloat(getComputedStyle(pre).fontSize);
+    while ((pre.scrollWidth > pre.clientWidth + 1 || pre.scrollHeight > pre.clientHeight + 1 || codigo.scrollHeight > codigo.clientHeight + 1) && tamanho > 12) {
+      tamanho -= 0.5;
+      pre.style.fontSize = `${tamanho}px`;
+    }
+  }
+}
+document.fonts.ready.then(caberCodigo);
+
+/* ---------- navegação: slides e passos ---------- */
+const slides = [...document.querySelectorAll(".slide")];
+let atual = 0, passo = 0;
+const maiorPasso = (slide) => Math.max(0, ...[...slide.querySelectorAll("[data-step]")].map((e) => +e.dataset.step),
+  ...[...slide.querySelectorAll("[data-s]")].flatMap((e) => e.dataset.s.split(" ").map(Number)));
+
+function desenhar(reiniciar) {
+  slides.forEach((slide, i) => {
+    slide.classList.toggle("active", i === atual);
+    slide.classList.toggle("saiu", i < atual);
+    if (i !== atual) slide.classList.remove("run");
+  });
+  const slide = slides[atual];
+  if (reiniciar) { slide.classList.remove("run"); void slide.offsetWidth; slide.classList.add("run"); }
+  // legendas e trocas mostram só o passo atual; o resto acumula
+  slide.querySelectorAll("[data-step]").forEach((e) => {
+    const n = +e.dataset.step;
+    const exclusivo = e.parentElement.matches(".legenda, .troca");
+    e.classList.toggle("shown", exclusivo ? n === passo : n <= passo);
+  });
+  slide.querySelectorAll(".codigo").forEach((codigo) => {
+    let algum = false;
+    codigo.querySelectorAll("[data-s]").forEach((ln) => {
+      const on = ln.dataset.s.split(" ").includes(String(passo));
+      ln.classList.toggle("on", on);
+      ln.classList.toggle("nova", "nova" in ln.dataset && passo >= Number(ln.dataset.s));
+      algum ||= on;
+    });
+    codigo.classList.toggle("foco", algum);
+  });
+  slide.querySelectorAll("[data-nos]").forEach((no) => no.classList.toggle("on", no.dataset.nos.split(" ").includes(String(passo))));
+  document.getElementById("contador").textContent = `${atual + 1} / ${slides.length}`;
+  document.getElementById("progresso").style.width = `${((atual + 1) / slides.length) * 100}%`;
+  history.replaceState(null, "", `#${atual + 1}`);
+  controlarVideo();
+}
+
+function avancar() {
+  if (passo < maiorPasso(slides[atual])) { passo++; desenhar(false); }
+  else if (atual < slides.length - 1) { atual++; passo = 0; desenhar(true); }
+}
+function voltar() {
+  if (passo > 0) { passo--; desenhar(false); }
+  else if (atual > 0) { atual--; passo = maiorPasso(slides[atual]); desenhar(true); }
+}
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest("video") && [" ", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
+  if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); avancar(); }
+  if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); voltar(); }
+  if (e.key === "r" || e.key === "R") { passo = 0; desenhar(true); }
+  if (e.key === "Home") { atual = 0; passo = 0; desenhar(true); }
+  if (e.key === "Escape") document.getElementById("ampliado").classList.remove("aberto");
+});
+document.getElementById("stage").addEventListener("click", (e) => {
+  if (e.target.closest("video, figure, #ampliado, .roteiro, a")) return;
+  avancar();
+});
+
+/* ---------- escala do palco ---------- */
+function ajustar() {
+  const escala = Math.min(innerWidth / 1920, innerHeight / 1080);
+  document.getElementById("stage").style.transform = `scale(${escala})`;
+}
+addEventListener("resize", ajustar);
+ajustar();
+
+/* ---------- vídeo da demonstração com o roteiro acompanhando ---------- */
+const video = document.getElementById("videoDemo");
+const itensDoRoteiro = [...document.querySelectorAll("#roteiro li")];
+const CAPITULOS = window.CAPITULOS_DA_DEMO || [];
+video.src = slides.find((s) => s.dataset.video).dataset.video;
+video.addEventListener("error", () => { video.hidden = true; document.querySelector(".sem-video").hidden = false; });
+function controlarVideo() {
+  if (!slides[atual].dataset.video) video.pause();
+}
+video.addEventListener("timeupdate", () => {
+  let capitulo = -1;
+  CAPITULOS.forEach((inicio, i) => { if (video.currentTime >= inicio) capitulo = i; });
+  itensDoRoteiro.forEach((li, i) => { li.classList.toggle("atual", i === capitulo); li.classList.toggle("feito", i < capitulo); });
+});
+itensDoRoteiro.forEach((li, i) => li.addEventListener("click", () => {
+  if (CAPITULOS[i] !== undefined) { video.currentTime = CAPITULOS[i]; video.play(); }
+}));
+
+/* ---------- diagramas ampliados ---------- */
+const ampliado = document.getElementById("ampliado");
+document.querySelectorAll(".diagramas figure").forEach((fig) => fig.addEventListener("click", () => {
+  ampliado.querySelector("img").src = fig.querySelector("img").src;
+  ampliado.classList.add("aberto");
+}));
+ampliado.addEventListener("click", () => ampliado.classList.remove("aberto"));
+
+/* ---------- início (aceita #n na URL) ---------- */
+atual = Math.min(Math.max((parseInt(location.hash.slice(1), 10) || 1) - 1, 0), slides.length - 1);
+desenhar(true);
+</script>
+</body>
+</html>

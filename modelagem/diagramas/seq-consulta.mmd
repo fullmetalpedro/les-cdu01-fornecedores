@@ -1,0 +1,29 @@
+---
+title: CDU01 - Sequência 1 - Consultar fornecedores (P1, RF0085, RNF0011, E3)
+---
+sequenceDiagram
+    autonumber
+    actor U as Usuário
+    participant T as Tela de busca (busca.js)
+    participant C as FornecedoresController
+    participant F as FachadaFornecedor
+    participant D as FornecedorDao
+    participant B as PostgreSQL
+
+    U->>T: informa parâmetros e clica em Buscar (P1.2)
+    T->>C: GET /api/fornecedores?razaoSocial=...&status=...
+    Note over C: ExigePermissao(FORNECEDOR_CONSULTAR)
+    C->>F: Consultar(FiltroFornecedor)
+    F->>D: Consultar(filtro)
+    D->>D: monta o WHERE só com os parâmetros preenchidos (combinados com AND)
+    D->>B: SELECT ... FROM fornecedor JOIN domínios WHERE ... ORDER BY codigo
+    B-->>D: linhas
+    D-->>F: lista de Fornecedor
+    F-->>C: lista de Fornecedor
+    C-->>T: 200 [FornecedorModelo]
+    alt nenhum fornecedor encontrado (E3)
+        T-->>U: mensagem "Nenhum fornecedor encontrado" e Novo habilitado
+    else há fornecedores (P1.3)
+        T-->>U: tabela com código, razão social, nome fantasia, CNPJ, cidade, estado e status
+        Note over T: Novo habilitado. Se um parâmetro mudar, Novo é desabilitado até nova busca
+    end
