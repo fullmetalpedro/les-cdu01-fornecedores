@@ -12,4 +12,5 @@ public static class Permissao
     public const string Alterar = "FORNECEDOR_ALTERAR";
     public const string Inativar = "FORNECEDOR_INATIVAR";
     public const string Ativar = "FORNECEDOR_ATIVAR";
+    public const string RegistrarEntradaEstoque = "ESTOQUE_REGISTRAR_ENTRADA";
 }

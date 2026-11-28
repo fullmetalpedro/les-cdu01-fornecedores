@@ -9,6 +9,7 @@ erDiagram
     fornecedor ||--o{ fornecedor_inativacao : "fornecedor_codigo"
     fornecedor ||--o{ fornecedor_ativacao : "fornecedor_codigo"
     fornecedor ||--o{ log_transacao : "fornecedor_codigo"
+    fornecedor ||--o{ entrada_estoque : "fornecedor_codigo (so ATIVO, RN0086)"
     categoria_inativacao ||--o{ fornecedor_inativacao : "categoria"
     categoria_ativacao ||--o{ fornecedor_ativacao : "categoria"
 
@@ -56,6 +57,16 @@ erDiagram
         VARCHAR(10) fornecedor_codigo FK "NOT NULL"
         JSONB dados_anteriores "NULL - nulo apenas na inclusao"
         JSONB dados_novos "NOT NULL"
+    }
+    entrada_estoque {
+        BIGINT id PK "NOT NULL - identity"
+        VARCHAR(100) livro "NOT NULL"
+        INTEGER quantidade "NOT NULL - maior que zero"
+        NUMERIC(10_2) valor_custo "NOT NULL - maior que zero"
+        VARCHAR(10) fornecedor_codigo FK "NOT NULL - trigger exige status ATIVO"
+        DATE data_entrada "NOT NULL"
+        TIMESTAMPTZ data_hora "NOT NULL"
+        VARCHAR(100) usuario "NOT NULL"
     }
     tipo_telefone {
         VARCHAR(30) codigo PK "NOT NULL"

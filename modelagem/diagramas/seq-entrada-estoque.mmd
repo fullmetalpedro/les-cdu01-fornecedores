@@ -1,0 +1,39 @@
+---
+title: CDU01 - Sequência 6 - Entrada em estoque com fornecedor ativo (RN0086, CA07, RN0050)
+---
+sequenceDiagram
+    autonumber
+    actor U as Usuário do estoque
+    participant C as EntradasEstoqueController
+    participant F as FachadaEntradaEstoque
+    participant D as FornecedorDao
+    participant S as ValidarDadosDaEntrada, ValidarFornecedorAtivo
+    participant E as EntradaEstoqueDao
+    participant B as PostgreSQL
+
+    U->>C: POST /api/entradas-estoque (livro, quantidade, valor de custo, fornecedor, data)
+    Note over C: ExigePermissao(ESTOQUE_REGISTRAR_ENTRADA)
+    C->>F: Registrar(entrada)
+    F->>D: ConsultarPorCodigo(fornecedorCodigo)
+    D-->>F: Fornecedor ou null
+    F->>S: Processar(entrada)
+    Note over S: RN0050 dados obrigatórios<br/>RN0086 fornecedor existe e está ATIVO
+    S-->>F: mensagem de erro ou null
+    alt alguma regra falhou
+        F--xC: RegraDeNegocioException(mensagens)
+        C-->>U: 422 {mensagens}
+    else regras passaram
+        F->>B: BEGIN (Conexao.EmTransacao)
+        F->>E: Incluir(entrada)
+        E->>B: INSERT INTO entrada_estoque ... RETURNING id
+        Note over B: trigger exige fornecedor ATIVO e trava a linha (FOR SHARE)
+        alt fornecedor inativado nesse meio tempo
+            B--xF: erro P0086
+            F--xC: PostgresException
+            C-->>U: 422 "Somente fornecedores ativos..."
+        else fornecedor ATIVO
+            B-->>E: id
+            F->>B: COMMIT
+            C-->>U: 200 entrada registrada, com data, hora e usuário
+        end
+    end

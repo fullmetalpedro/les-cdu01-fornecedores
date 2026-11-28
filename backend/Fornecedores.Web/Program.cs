@@ -24,6 +24,8 @@ builder.Services.AddScoped<HistoricoStatusDao>();
 builder.Services.AddScoped<LogTransacaoDao>();
 builder.Services.AddScoped<DominioDao>();
 builder.Services.AddScoped<FachadaFornecedor>();
+builder.Services.AddScoped<EntradaEstoqueDao>();
+builder.Services.AddScoped<FachadaEntradaEstoque>();
 
 var app = builder.Build();
 

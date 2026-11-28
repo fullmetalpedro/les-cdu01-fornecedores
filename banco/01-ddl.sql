@@ -209,12 +209,51 @@ CREATE TABLE log_transacao (
 CREATE INDEX ix_log_transacao_fornecedor ON log_transacao (fornecedor_codigo);
 
 -- -----------------------------------------------------------------------------
--- Entrada em estoque (RN0050, RN0086, CA07) - fora do escopo desta etapa.
--- O modelo já permite a relação: a tabela de entrada em estoque terá uma
--- chave estrangeira para fornecedor (codigo), e a verificação da RN0086
--- consulta fornecedor.status. Exemplo, não executado aqui:
---
---   fornecedor_codigo VARCHAR(10) NOT NULL REFERENCES fornecedor (codigo)
+-- Entrada em estoque (RF0051, RN0050, RN0086, CA07) - ver D23
+-- Só o necessário para a RN0086: cada entrada indica o fornecedor, que precisa
+-- estar ATIVO. Não há catálogo de livros, então o livro é texto (código ou título).
+-- A linha nunca é alterada e já guarda data, hora e usuário (RNF0012).
 -- -----------------------------------------------------------------------------
+
+CREATE TABLE entrada_estoque (
+    id                BIGINT        GENERATED ALWAYS AS IDENTITY,
+    livro             VARCHAR(100)  NOT NULL,                      -- RN0050: produto
+    quantidade        INTEGER       NOT NULL,                      -- RN0050
+    valor_custo       NUMERIC(10,2) NOT NULL,                      -- RN0050
+    fornecedor_codigo VARCHAR(10)   NOT NULL,                      -- RN0050, RN0086
+    data_entrada      DATE          NOT NULL,                      -- RN0050
+    data_hora         TIMESTAMPTZ   NOT NULL DEFAULT CURRENT_TIMESTAMP, -- RNF0012
+    usuario           VARCHAR(100)  NOT NULL,                      -- RNF0012
+    CONSTRAINT pk_entrada_estoque PRIMARY KEY (id),
+    CONSTRAINT fk_entrada_estoque_fornecedor
+        FOREIGN KEY (fornecedor_codigo) REFERENCES fornecedor (codigo),
+    CONSTRAINT ck_entrada_estoque_livro_preenchido   CHECK (btrim(livro) <> ''),
+    CONSTRAINT ck_entrada_estoque_quantidade_positiva CHECK (quantidade > 0),
+    CONSTRAINT ck_entrada_estoque_valor_custo_positivo CHECK (valor_custo > 0),
+    CONSTRAINT ck_entrada_estoque_usuario_preenchido  CHECK (btrim(usuario) <> '')
+);
+
+CREATE INDEX ix_entrada_estoque_fornecedor ON entrada_estoque (fornecedor_codigo);
+
+-- RN0086 garantida no próprio banco, também para quem gravar sem passar pela aplicação.
+-- FOR SHARE trava a linha do fornecedor até o fim da transação: uma inativação
+-- simultânea espera a entrada terminar, e uma entrada espera a inativação terminar.
+CREATE FUNCTION exigir_fornecedor_ativo() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    PERFORM 1 FROM fornecedor
+     WHERE codigo = NEW.fornecedor_codigo AND status = 'ATIVO'
+       FOR SHARE;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Somente fornecedores ativos podem ser informados na entrada em estoque (RN0086): %.',
+            NEW.fornecedor_codigo
+            USING ERRCODE = 'P0086';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER tg_entrada_estoque_fornecedor_ativo
+    BEFORE INSERT OR UPDATE OF fornecedor_codigo ON entrada_estoque
+    FOR EACH ROW EXECUTE FUNCTION exigir_fornecedor_ativo();
 
 COMMIT;
