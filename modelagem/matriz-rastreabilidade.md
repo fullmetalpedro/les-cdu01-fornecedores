@@ -82,7 +82,7 @@ Duas diferenças de forma, sem mudança de nome:
 | RF0083 Inativar | `fornecedor.status`; tabela `fornecedor_inativacao`; classe `Inativacao` |
 | RF0084 Ativar | `fornecedor.status`; tabela `fornecedor_ativacao`; classe `Ativacao` |
 | RF0085 Consultar | Os sete filtros de P1.1 são colunas de `fornecedor` (seção 1.1) |
-| RNF0011 Tempo de resposta | Índices nas colunas de filtro de `fornecedor`; a medição é da implementação |
+| RNF0011 Tempo de resposta | Índices nas colunas de filtro de `fornecedor`; teste de carga com 10 mil fornecedores em `tests/carga.spec.js` (D24) |
 | RNF0012 Log de transação | Tabela `log_transacao`; classe `LogTransacao`; `data_hora` e `usuario` também no histórico de status |
 | RNF0013 Domínios | `banco/02-dominios.sql` carrega as seis tabelas da pré-condição 7.2 |
 | RNF0081 Código único | `pk_fornecedor` em `fornecedor.codigo`, gerado por `seq_fornecedor_codigo` |
@@ -92,7 +92,7 @@ Duas diferenças de forma, sem mudança de nome:
 | RN0084 Motivo de inativação | `fornecedor_inativacao.categoria` e `.justificativa` `NOT NULL`; FK para `categoria_inativacao` |
 | RN0085 Motivo de ativação | `fornecedor_ativacao.categoria` e `.justificativa` `NOT NULL`; FK para `categoria_ativacao` |
 | RN0050 Fornecedor na entrada em estoque | `fornecedor.codigo` é chave primária e pode ser referenciado por chave estrangeira |
-| RN0086, CA07 Só fornecedor ativo | `fornecedor.status` permite a verificação no registro da entrada em estoque |
+| RN0086, CA07 Só fornecedor ativo | `ValidarFornecedorAtivo` na `FachadaEntradaEstoque` e o trigger `tg_entrada_estoque_fornecedor_ativo` em `entrada_estoque` (D23); testes em `tests/estoque.spec.js` |
 | P8.2 Novo fornecedor ATIVO | `DEFAULT 'ATIVO'` em `fornecedor.status`; construtor de novo `Fornecedor` |
 | CA08 Registro em toda escrita | `log_transacao.operacao` aceita INCLUSAO, ALTERACAO, INATIVACAO e ATIVACAO |
 

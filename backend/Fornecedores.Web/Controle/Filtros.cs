@@ -1,4 +1,5 @@
 using Fornecedores.Web.Fachada;
+using Fornecedores.Web.Negocio;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Npgsql;
@@ -36,6 +37,8 @@ public sealed class TratadorDeExcecoes : IExceptionFilter
             FornecedorNaoEncontradoException erro => new NotFoundObjectResult(new RespostaDeErro([erro.Message])),
             PostgresException { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: "uq_fornecedor_cnpj" } =>
                 new UnprocessableEntityObjectResult(new RespostaDeErro(["CNPJ já cadastrado para outro fornecedor."])),
+            PostgresException { SqlState: "P0086" } =>
+                new UnprocessableEntityObjectResult(new RespostaDeErro([ValidarFornecedorAtivo.SomenteAtivos])),
             PostgresException { SqlState: PostgresErrorCodes.CharacterNotInRepertoire } =>
                 new UnprocessableEntityObjectResult(new RespostaDeErro(["Os dados contêm caracteres inválidos."])),
             _ => null,

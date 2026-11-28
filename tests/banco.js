@@ -67,4 +67,4 @@ function conexaoParaDotnet() {
   ].join(";");
 }
 
-module.exports = { consultarBanco, criarBancoDeTeste, restaurarDadosDeTeste, conexaoParaDotnet };
+module.exports = { URL_DO_BANCO, consultarBanco, criarBancoDeTeste, restaurarDadosDeTeste, conexaoParaDotnet };

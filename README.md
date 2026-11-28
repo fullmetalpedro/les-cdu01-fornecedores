@@ -69,6 +69,8 @@ Cada requisição passa pelo controller, que chama a fachada. A fachada aplica a
 | `ValidarFormatos` | RN0081 (CNPJ e e-mail) |
 | `ValidarDominios` | RNF0013, RN0084, RN0085 |
 | `ValidarMotivo` | RN0084, RN0085, E4 |
+| `ValidarDadosDaEntrada` | RN0050 (entrada em estoque) |
+| `ValidarFornecedorAtivo` | RN0086, CA07 |
 
 ## Como rodar
 
@@ -152,4 +154,5 @@ tests/                                  Testes end-to-end com Playwright
 |---|---|
 | Requisitos funcionais | RF0081 Cadastrar, RF0082 Alterar, RF0083 Inativar, RF0084 Ativar, RF0085 Consultar |
 | Requisitos não funcionais | RNF0011 Tempo de resposta, RNF0012 Log, RNF0013 Domínios, RNF0081 Código de fornecedor |
-| Regras de negócio | RN0081 a RN0086 |
+| Regras de negócio | RN0081 a RN0086 (a RN0086 com a entrada em estoque mínima da decisão D23) |
+| Critérios de aceite | CA01 a CA08 |
