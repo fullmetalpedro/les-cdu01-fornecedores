@@ -1,0 +1,47 @@
+---
+title: CDU01 - Sequência 5 - Inativar e ativar fornecedor (A4, A5, E4, RN0084, RN0085, RNF0012)
+---
+sequenceDiagram
+    autonumber
+    actor U as Usuário
+    participant T as Modal de status (status.js)
+    participant C as FornecedoresController
+    participant F as FachadaFornecedor
+    participant S as ValidarMotivo, ValidarDominios
+    participant D as FornecedorDao
+    participant H as HistoricoStatusDao
+    participant L as LogTransacaoDao
+    participant B as PostgreSQL
+
+    U->>T: seleciona um fornecedor e clica em Inativar (ou Ativar)
+    T-->>U: pede a categoria e a justificativa (A4.1 / A5.1)
+    U->>T: Confirmar (A4.2 / A5.2)
+    T->>T: verifica categoria e justificativa (A4.3 / A5.3)
+    alt categoria ou justificativa vazia (E4)
+        T-->>U: mensagem indicando o campo não informado
+    else informadas
+        T->>C: POST /api/fornecedores/{codigo}/inativacao (ou /ativacao)
+        Note over C: ExigePermissao(FORNECEDOR_INATIVAR ou FORNECEDOR_ATIVAR)
+        C->>F: Inativar(codigo, inativacao) ou Ativar(codigo, ativacao)
+        F->>D: ConsultarPorCodigo(codigo)
+        D-->>F: Fornecedor
+        F->>F: ExigirStatus (só ativo inativa, só inativo ativa)
+        F->>S: Processar(motivo)
+        S-->>F: mensagem de erro ou null
+        alt regra falhou (E4, categoria inválida, status errado)
+            F--xC: RegraDeNegocioException(mensagens)
+            C-->>T: 422 {mensagens}
+            T-->>U: mensagem no modal
+        else regras passaram
+            F->>B: BEGIN (Conexao.EmTransacao)
+            F->>D: AlterarStatus(codigo, de, para)
+            D->>B: UPDATE fornecedor SET status = @para WHERE codigo = @codigo AND status = @de
+            F->>H: RegistrarInativacao (ou RegistrarAtivacao)
+            H->>B: INSERT INTO fornecedor_inativacao (ou fornecedor_ativacao)
+            F->>L: Registrar(log INATIVACAO ou ATIVACAO) (RNF0012)
+            L->>B: INSERT INTO log_transacao
+            F->>B: COMMIT
+            C-->>T: 200
+            T-->>U: fecha o modal, mostra "Fornecedor ... inativado com sucesso." e refaz a busca (A4.5 / A5.5)
+        end
+    end

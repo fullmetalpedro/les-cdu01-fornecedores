@@ -1,0 +1,70 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0f1b2b;
+      font-family: Inter, sans-serif;
+      color: #ffffff;
+    }
+    #intro-bloco {
+      position: absolute;
+      left: 160px;
+      top: 330px;
+      width: 1500px;
+    }
+    #intro-kicker {
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #9cc7f5;
+    }
+    #intro-titulo {
+      margin-top: 22px;
+      font-size: 112px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+    #intro-linha {
+      margin-top: 44px;
+      width: 420px;
+      height: 6px;
+      border-radius: 3px;
+      background: #2f6ea8;
+      transform-origin: left center;
+    }
+    #intro-sub {
+      margin-top: 36px;
+      font-size: 34px;
+      color: #c9d4e2;
+    }
+    #intro-autores {
+      margin-top: 14px;
+      font-size: 30px;
+      color: #8fa3ba;
+    }
+  </style>
+  <div id="root" data-composition-id="intro" data-width="1920" data-height="1080">
+    <div id="intro-conteudo" class="clip" data-start="0" data-duration="5.2">
+      <div id="intro-bloco">
+        <div id="intro-kicker">CDU01 · Manter Cadastro de Fornecedores</div>
+        <div id="intro-titulo">Demonstração da aplicação</div>
+        <div id="intro-linha"></div>
+        <div id="intro-sub">Telas, API e PostgreSQL reais, sem cortes</div>
+        <div id="intro-autores">Pedro Paulo Sousa de Carlo e Pedro Araujo · LES FATEC 2026</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#intro-kicker", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.2);
+    tl.fromTo("#intro-titulo", { scale: 1 }, { scale: 1.025, duration: 4.5, ease: "none", transformOrigin: "left center" }, 0);
+    tl.fromTo("#intro-linha", { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: "power2.inOut" }, 0.9);
+    tl.fromTo("#intro-sub", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 1.2);
+    tl.fromTo("#intro-autores", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 1.45);
+    tl.fromTo("#intro-bloco", { opacity: 1, x: 0 }, { opacity: 0, x: -60, duration: 0.5, ease: "power2.in" }, 4.55);
+    window.__timelines["intro"] = tl;
+  </script>
+</template>

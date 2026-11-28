@@ -1,0 +1,46 @@
+---
+title: CDU01 - Sequência 3 - Incluir fornecedor (P3 a P8, E1, E2, RNF0081, RNF0012)
+---
+sequenceDiagram
+    autonumber
+    actor U as Usuário
+    participant T as Tela de cadastro (cadastro.js)
+    participant C as FornecedoresController
+    participant F as FachadaFornecedor
+    participant S as Strategies (IStrategy)
+    participant D as FornecedorDao
+    participant L as LogTransacaoDao
+    participant B as PostgreSQL
+
+    U->>T: preenche os dados e clica em Salvar (P5)
+    T->>T: verifica os campos obrigatórios (P6)
+    alt campo obrigatório vazio (E1)
+        T-->>U: destaca os campos vazios, dados digitados mantidos
+    else campos preenchidos
+        T->>C: POST /api/fornecedores
+        Note over C: ExigePermissao(FORNECEDOR_INCLUIR)
+        C->>F: Incluir(fornecedor, usuario)
+        loop para cada strategy de RegrasDeCadastro()
+            F->>S: Processar(fornecedor)
+            Note over S: ValidarDadosObrigatorios<br/>ValidarTamanhos<br/>ValidarFormatos<br/>ValidarCamposNumericos<br/>ValidarDominios
+            S->>D: ConsultarPorCnpj(cnpj) (ValidarCnpjUnico, P7)
+            D->>B: SELECT ... WHERE cnpj sem pontuação = @cnpj
+            S-->>F: mensagem de erro ou null
+        end
+        alt alguma regra falhou (E1, E2)
+            F--xC: RegraDeNegocioException(mensagens)
+            C-->>T: 422 {mensagens} (TratadorDeExcecoes)
+            T-->>U: alerta com as mensagens, dados digitados mantidos
+        else todas as regras passaram
+            F->>B: BEGIN (Conexao.EmTransacao)
+            F->>D: Incluir(fornecedor) (P8.1)
+            D->>B: INSERT INTO fornecedor ... RETURNING codigo
+            B-->>D: FOR-000007, status ATIVO (RNF0081, P8.2)
+            F->>L: Registrar(log INCLUSAO, dados novos em JSON) (P8.3)
+            L->>B: INSERT INTO log_transacao
+            F->>B: COMMIT
+            F-->>C: Fornecedor com código
+            C-->>T: 200 FornecedorModelo
+            T-->>U: volta para a busca e mostra "Fornecedor FOR-000007 cadastrado com sucesso." (P8.4)
+        end
+    end

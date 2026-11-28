@@ -32,6 +32,7 @@ O repositório reúne as etapas do trabalho final: as telas em HTML (Etapa 1), o
 | Script DDL | [banco/01-ddl.sql](banco/01-ddl.sql) |
 | Script de domínios (RNF0013) | [banco/02-dominios.sql](banco/02-dominios.sql) |
 | Diagrama de classes de domínio | [modelagem/diagramas/classes.png](modelagem/diagramas/classes.png) |
+| Diagramas de sequência do caso de uso | [consulta](modelagem/diagramas/seq-consulta.png), [visualização](modelagem/diagramas/seq-visualizacao.png), [inclusão](modelagem/diagramas/seq-inclusao.png), [alteração](modelagem/diagramas/seq-alteracao.png), [inativação e ativação](modelagem/diagramas/seq-inativacao-ativacao.png) |
 | Classes de domínio | [backend/Fornecedores.Dominio/](backend/Fornecedores.Dominio/) |
 | Matriz de rastreabilidade | [modelagem/matriz-rastreabilidade.md](modelagem/matriz-rastreabilidade.md) |
 | Ambiguidades e decisões | [modelagem/ambiguidades-e-decisoes.md](modelagem/ambiguidades-e-decisoes.md) |
@@ -42,7 +43,7 @@ Para criar o banco, execute os dois scripts em ordem:
 psql -d <banco> -f banco/01-ddl.sql -f banco/02-dominios.sql
 ```
 
-Os diagramas são gerados a partir dos arquivos `.mmd` com `node modelagem/diagramas/renderizar.mjs`.
+Os diagramas (DER, classes e sequências) são gerados a partir dos arquivos `.mmd` com `node modelagem/diagramas/renderizar.mjs`.
 
 ## Etapa 3: CRUD completo
 
@@ -91,6 +92,10 @@ Requisitos: .NET 10 SDK e PostgreSQL com a extensão `unaccent` (incluída nas d
 
 Para ter os mesmos seis fornecedores usados nos testes, rode também `tests/dados-teste.sql`. Esse script apaga os fornecedores existentes.
 
+## Apresentação final
+
+Os slides da apresentação final estão em [apresentacao-final/](apresentacao-final/LEIA-ME.md), com o vídeo da demonstração gravado do sistema real. O [LEIA-ME](apresentacao-final/LEIA-ME.md) explica como apresentar e como refazer o vídeo.
+
 ## Testes automatizados (Playwright)
 
 Os testes em `tests/` usam o sistema completo (telas, API e banco) e validam:
@@ -131,6 +136,7 @@ design/
 ├── telas-html/fornecedores.html        Exportação HTML/CSS do Pencil (só referência)
 └── fornecedores.pen                    Arquivo-fonte do design (pencil.dev)
 apresentacao/                           Apresentação com animações CSS (← → navega, R repete)
+apresentacao-final/                     Slides da apresentação final e vídeo da demonstração
 banco/                                  Scripts SQL de criação e de domínios
 modelagem/                              DER, diagrama de classes, rastreabilidade e decisões
 backend/

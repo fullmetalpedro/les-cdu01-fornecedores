@@ -1,0 +1,51 @@
+---
+title: CDU01 - Sequência 4 - Alterar fornecedor (A2, A3, E1, E2, RNF0012)
+---
+sequenceDiagram
+    autonumber
+    actor U as Usuário
+    participant T as Tela de cadastro (cadastro.js)
+    participant C as FornecedoresController
+    participant F as FachadaFornecedor
+    participant S as Strategies (IStrategy)
+    participant D as FornecedorDao
+    participant L as LogTransacaoDao
+    participant B as PostgreSQL
+
+    U->>T: seleciona um fornecedor e clica em Alterar
+    T->>C: GET /api/fornecedores/{codigo} (A2)
+    C->>F: ConsultarPorCodigo(codigo)
+    F-->>C: Fornecedor
+    C-->>T: 200 FornecedorModelo
+    T-->>U: dados para edição, código não editável (A3.1)
+    U->>T: altera os dados e clica em Salvar (A3.2)
+    T->>T: verifica os campos obrigatórios (P6)
+    alt campo obrigatório vazio (E1)
+        T-->>U: destaca os campos vazios, dados digitados mantidos
+    else campos preenchidos
+        T->>C: PUT /api/fornecedores/{codigo}
+        Note over C: ExigePermissao(FORNECEDOR_ALTERAR)
+        C->>F: Alterar(fornecedor, usuario)
+        F->>D: ConsultarPorCodigo(codigo)
+        D-->>F: dados anteriores
+        F->>F: mantém o status atual (P8.2)
+        loop para cada strategy de RegrasDeCadastro()
+            F->>S: Processar(fornecedor)
+            Note over S: ValidarCnpjUnico desconsidera o próprio fornecedor (A3.2)
+            S-->>F: mensagem de erro ou null
+        end
+        alt alguma regra falhou (E1, E2)
+            F--xC: RegraDeNegocioException(mensagens)
+            C-->>T: 422 {mensagens}
+            T-->>U: alerta com as mensagens, dados digitados mantidos
+        else todas as regras passaram
+            F->>B: BEGIN (Conexao.EmTransacao)
+            F->>D: Alterar(fornecedor)
+            D->>B: UPDATE fornecedor SET ... WHERE codigo = @codigo
+            F->>L: Registrar(log ALTERACAO, dados anteriores e novos em JSON) (RNF0012)
+            L->>B: INSERT INTO log_transacao
+            F->>B: COMMIT
+            C-->>T: 200 FornecedorModelo
+            T-->>U: volta para a busca e mostra "Fornecedor ... alterado com sucesso."
+        end
+    end
