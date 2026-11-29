@@ -4,8 +4,8 @@
 --
 -- Ordem de execução: 01-ddl.sql, depois 02-dominios.sql.
 -- Tamanhos e obrigatoriedade seguem as tabelas de elementos da seção 11 da
--- especificação. As decisões citadas como "Dn" e as ambiguidades citadas como
--- "An" estão em modelagem/ambiguidades-e-decisoes.md.
+-- especificação. "Dn" e "An" são as decisões e ambiguidades registradas na
+-- modelagem (Etapa 2).
 -- =============================================================================
 
 BEGIN;

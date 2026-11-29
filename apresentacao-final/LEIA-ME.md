@@ -27,8 +27,6 @@ No slide 2, clicar num item do roteiro leva o vídeo àquele trecho, e o item 7 
 | 7 a 9 | 4. Código do DAO: consulta, gravação e transação, log |
 | 10 e 11 | 5. Inclusão de uma nova regra de negócio |
 
-O roteiro da fala, dividido entre os dois apresentadores, está em [ROTEIRO.md](ROTEIRO.md).
-
 O slide 3 lê `banco-apos-demo.js`, que o script de gravação do vídeo gera com as consultas feitas no banco logo depois da demonstração.
 
 ## Como refazer o vídeo da demonstração
@@ -49,11 +47,3 @@ O vídeo (`demo.mp4`, 2min37, 120 quadros por segundo) é gravado do sistema rea
    ```bash
    npx hyperframes render --fps 120 --quality delivery -o ../../demo.mp4
    ```
-
-## Pasta de entrega
-
-`python apresentacao-final/montar-entrega.py`, na raiz do repositório e com o PostgreSQL rodando, monta `ENTREGA_EG3/`:
-
-- `CDU01_codigo_e_banco.zip`: o código do commit atual e um dump do banco;
-- `CDU01_video_demonstracao.mp4`;
-- `CDU01_slides/`: os slides, que abrem com dois cliques em `index.html`.
