@@ -9,3 +9,6 @@ apresentacao-final/video/bruto/
 apresentacao-final/video/hf/assets/
 apresentacao-final/video/hf/.hyperframes/
 apresentacao-final/video/hf/render.log
+
+# Pasta de entrega montada por apresentacao-final/montar-entrega.py
+ENTREGA_EG3/

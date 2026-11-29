@@ -47,31 +47,28 @@
   </style>
   <!-- Início de cada capítulo = segundos desde o começo da gravação (bruto/capitulos.json). -->
   <div id="root" data-composition-id="capitulos" data-width="1920" data-height="1080">
-    <div id="cap1" class="cap clip" data-start="1.75" data-duration="5">
+    <div id="cap1" class="cap clip" data-start="0.9" data-duration="5">
       <div class="cap-cartao"><div class="cap-num">1</div><div><div class="cap-titulo">Consulta</div><div class="cap-sub">Parâmetros isolados, combinados e sem resultado (E3)</div></div></div>
     </div>
-    <div id="cap2" class="cap clip" data-start="14.57" data-duration="5">
+    <div id="cap2" class="cap clip" data-start="21.29" data-duration="5">
       <div class="cap-cartao"><div class="cap-num">2</div><div><div class="cap-titulo">Opção Novo</div><div class="cap-sub">Habilitada após a consulta e desabilitada ao mudar um parâmetro (P1.3)</div></div></div>
     </div>
-    <div id="cap3" class="cap clip" data-start="23.52" data-duration="5">
+    <div id="cap3" class="cap clip" data-start="30.19" data-duration="5">
       <div class="cap-cartao"><div class="cap-num">3</div><div><div class="cap-titulo">Inclusão</div><div class="cap-sub">Código gerado pelo sistema e status ATIVO (P8.1, P8.2)</div></div></div>
     </div>
-    <div id="cap4" class="cap clip" data-start="44.94" data-duration="5">
-      <div class="cap-cartao"><div class="cap-num">4</div><div><div class="cap-titulo">Exceções E1 e E2</div><div class="cap-sub">Obrigatórios em branco e CNPJ de um fornecedor inativo</div></div></div>
+    <div id="cap4" class="cap clip" data-start="59.2" data-duration="5">
+      <div class="cap-cartao"><div class="cap-num">4</div><div><div class="cap-titulo">Exceções E1 e E2</div><div class="cap-sub">Obrigatórios em branco e CNPJ de fornecedor ativo e inativo</div></div></div>
     </div>
-    <div id="cap5" class="cap clip" data-start="70.43" data-duration="5">
+    <div id="cap5" class="cap clip" data-start="99.91" data-duration="5">
       <div class="cap-cartao"><div class="cap-num">5</div><div><div class="cap-titulo">Visualizar e alterar</div><div class="cap-sub">Somente leitura (A1) e alteração com log (A3)</div></div></div>
     </div>
-    <div id="cap6" class="cap clip" data-start="89.95" data-duration="5">
+    <div id="cap6" class="cap clip" data-start="120.41" data-duration="5">
       <div class="cap-cartao"><div class="cap-num">6</div><div><div class="cap-titulo">Inativar e ativar</div><div class="cap-sub">Primeiro sem categoria ou justificativa (E4), depois com o motivo</div></div></div>
-    </div>
-    <div id="cap7" class="cap clip" data-start="114.72" data-duration="5">
-      <div class="cap-cartao"><div class="cap-num">7</div><div><div class="cap-titulo">Registros no banco</div><div class="cap-sub">Fornecedores, históricos de status e log de transações (RNF0012)</div></div></div>
     </div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-    const inicios = [1.75, 14.57, 23.52, 44.94, 70.43, 89.95, 114.72];
+    const inicios = [0.9, 21.29, 30.19, 59.2, 99.91, 120.41];
     inicios.forEach((inicio, i) => {
       const cartao = `#cap${i + 1} .cap-cartao`;
       tl.fromTo(cartao, { opacity: 0, x: -48 }, { opacity: 1, x: 0, duration: 0.55, ease: "power3.out" }, inicio);

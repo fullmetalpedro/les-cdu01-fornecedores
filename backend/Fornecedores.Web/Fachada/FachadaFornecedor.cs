@@ -32,7 +32,7 @@ public sealed class FachadaFornecedor(
 
     public async Task<Fornecedor> Incluir(Fornecedor fornecedor, string usuario)
     {
-        await Validar(await RegrasDeCadastro(), fornecedor);
+        await Regras.Validar(await RegrasDeCadastro(), fornecedor);
         await conexao.EmTransacao(async () =>
         {
             fornecedor.Codigo = await fornecedorDao.Incluir(fornecedor);
@@ -45,7 +45,7 @@ public sealed class FachadaFornecedor(
     {
         var anterior = await ConsultarPorCodigo(fornecedor.Codigo!);
         fornecedor.Status = anterior.Status;
-        await Validar(await RegrasDeCadastro(), fornecedor);
+        await Regras.Validar(await RegrasDeCadastro(), fornecedor);
         await conexao.EmTransacao(async () =>
         {
             await fornecedorDao.Alterar(fornecedor);
@@ -58,7 +58,7 @@ public sealed class FachadaFornecedor(
     {
         var fornecedor = await ConsultarPorCodigo(codigo);
         ExigirStatus(fornecedor, StatusFornecedor.Ativo, SomenteAtivosPodemSerInativados);
-        await Validar([RegraDoMotivo, await RegraDosDominios()], inativacao);
+        await Regras.Validar([RegraDoMotivo, await RegraDosDominios()], inativacao);
         await MudarStatus(fornecedor, StatusFornecedor.Inativo, TipoOperacao.Inativacao, inativacao.Usuario,
             SomenteAtivosPodemSerInativados, registrarMotivo: () => historicoDao.RegistrarInativacao(codigo, inativacao));
     }
@@ -67,7 +67,7 @@ public sealed class FachadaFornecedor(
     {
         var fornecedor = await ConsultarPorCodigo(codigo);
         ExigirStatus(fornecedor, StatusFornecedor.Inativo, SomenteInativosPodemSerAtivados);
-        await Validar([RegraDoMotivo, await RegraDosDominios()], ativacao);
+        await Regras.Validar([RegraDoMotivo, await RegraDosDominios()], ativacao);
         await MudarStatus(fornecedor, StatusFornecedor.Ativo, TipoOperacao.Ativacao, ativacao.Usuario,
             SomenteInativosPodemSerAtivados, registrarMotivo: () => historicoDao.RegistrarAtivacao(codigo, ativacao));
     }
@@ -83,18 +83,6 @@ public sealed class FachadaFornecedor(
     ];
 
     private async Task<ValidarDominios> RegraDosDominios() => new(await dominioDao.Consultar());
-
-    private static async Task Validar<T>(IEnumerable<IStrategy<T>> regras, T entidade)
-    {
-        var mensagens = new List<string>();
-        foreach (var regra in regras)
-        {
-            if (await regra.Processar(entidade) is { } mensagem)
-                mensagens.Add(mensagem);
-        }
-        if (mensagens.Count > 0)
-            throw new RegraDeNegocioException(mensagens);
-    }
 
     private static void ExigirStatus(Fornecedor fornecedor, StatusFornecedor esperado, string mensagem)
     {

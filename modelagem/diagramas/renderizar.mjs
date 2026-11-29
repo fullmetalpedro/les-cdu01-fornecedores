@@ -10,7 +10,7 @@ const pasta = dirname(fileURLToPath(import.meta.url));
 const navegador = await chromium.launch({ channel: process.env.PW_CHANNEL || "msedge" });
 const pagina = await navegador.newPage({ viewport: { width: 2000, height: 1400 }, deviceScaleFactor: 2 });
 
-const diagramas = ["der", "classes", "seq-consulta", "seq-visualizacao", "seq-inclusao", "seq-alteracao", "seq-inativacao-ativacao"];
+const diagramas = ["der", "classes", "seq-consulta", "seq-visualizacao", "seq-inclusao", "seq-alteracao", "seq-inativacao-ativacao", "seq-entrada-estoque"];
 for (const nome of diagramas) {
   const fonte = readFileSync(join(pasta, `${nome}.mmd`), "utf8");
   await pagina.setContent(`<!doctype html><html><body style="margin:0;background:#fff">

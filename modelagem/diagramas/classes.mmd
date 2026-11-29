@@ -79,6 +79,18 @@ classDiagram
         +string Nome
         +CategoriaAtivacao(codigo, nome)
     }
+    class EntradaEstoque {
+        +long Id
+        +string Livro
+        +int Quantidade
+        +decimal ValorCusto
+        +string FornecedorCodigo
+        +DateOnly? DataEntrada
+        +DateTimeOffset DataHora
+        +string Usuario
+        +EntradaEstoque(livro, quantidade, valorCusto, fornecedorCodigo, dataEntrada, dataHora, usuario)
+        +EntradaEstoque(id, livro, quantidade, valorCusto, fornecedorCodigo, dataEntrada, dataHora, usuario)
+    }
     class LogTransacao {
         +long Id
         +DateTimeOffset DataHora
@@ -108,5 +120,6 @@ classDiagram
     Inativacao "0..*" --> "1" CategoriaInativacao : Categoria
     Ativacao "0..*" --> "1" CategoriaAtivacao : Categoria
     LogTransacao "0..*" --> "1" Fornecedor : Fornecedor
+    EntradaEstoque "0..*" --> "0..1" Fornecedor : Fornecedor
     LogTransacao ..> TipoOperacao
     StatusFornecedor <.. Fornecedor

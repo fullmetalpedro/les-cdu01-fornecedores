@@ -1,4 +1,4 @@
-TRUNCATE log_transacao, fornecedor_inativacao, fornecedor_ativacao, fornecedor RESTART IDENTITY;
+TRUNCATE entrada_estoque, log_transacao, fornecedor_inativacao, fornecedor_ativacao, fornecedor RESTART IDENTITY;
 ALTER SEQUENCE seq_fornecedor_codigo RESTART;
 
 INSERT INTO fornecedor (
