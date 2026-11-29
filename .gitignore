@@ -10,5 +10,19 @@ apresentacao-final/video/hf/assets/
 apresentacao-final/video/hf/.hyperframes/
 apresentacao-final/video/hf/render.log
 
-# Pasta de entrega montada por apresentacao-final/montar-entrega.py
+# Material de apoio que fica só no computador, fora do GitHub
+docs/
+prompts/
+design/
+apresentacao/
+LEIA-ME.txt
+src/README.md
+modelagem/*.md
+modelagem/*.txt
+apresentacao-final/ROTEIRO*.md
+apresentacao-final/MASSA-DE-TESTES.md
+apresentacao-final/montar-entrega.py
+tests/massa-demonstracao.js
+tests/consultas-apos-demonstracao.sql
 ENTREGA_EG3/
+*.zip

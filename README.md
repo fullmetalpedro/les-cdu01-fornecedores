@@ -1,10 +1,8 @@
 # CDU01 – Manter Cadastro de Fornecedores
 
-Projeto da disciplina **Laboratório de Engenharia de Software (LES) – FATEC, 2026**: o E-commerce de Livros.
+Projeto da disciplina **Engenharia de Software 3 – FATEC, 2026**: o E-commerce de Livros.
 
-O repositório reúne as etapas do trabalho final: as telas em HTML (Etapa 1), o modelo de dados e as classes de domínio (Etapa 2) e o CRUD completo com banco de dados e os design patterns da disciplina (Etapa 3).
-
-> **Regra de ouro:** a [Especificação do Caso de Uso](docs/UC_Manter_Cadastro_de_Fornecedores.md) e o [Documento de Requisitos (DRS v0.7)](docs/DRS_LES_2_2026.md) são as **únicas** referências. Toda implementação deve seguir os requisitos funcionais, os não funcionais, as regras de negócio e os fluxos do caso de uso. Nada pode ser acrescentado além do que está neles.
+O repositório tem o sistema (telas, back-end e banco), os diagramas, os slides da apresentação final e o vídeo da demonstração, gerado automaticamente a partir do sistema real.
 
 ## Autores
 
@@ -13,18 +11,9 @@ O repositório reúne as etapas do trabalho final: as telas em HTML (Etapa 1), o
 | Pedro Paulo Sousa de Carlo | [@fullmetalpedro](https://github.com/fullmetalpedro) | Pessoa A: Busca e Resultado (11.1 e 11.2) |
 | Pedro Araujo | [@Araujo2303](https://github.com/Araujo2303) | Pessoa B: Cadastro e Inativação/Ativação (11.3 e 11.4) |
 
-## Por onde começar
-
-1. Leia o [enunciado da atividade](docs/enunciado-atividade.md).
-2. Veja a [apresentação animada de uso do sistema](apresentacao/index.html). Para ver no navegador, baixe o repositório e abra o `index.html`.
-3. Leia a [divisão de tarefas](docs/divisao-tarefas.md) e o [contrato de integração](docs/contrato-integracao.md).
-4. Cada pessoa usa o seu prompt:
-   - **Pessoa A:** Busca e Resultado (11.1 e 11.2) → [prompts/pessoa-a-busca-resultado.md](prompts/pessoa-a-busca-resultado.md)
-   - **Pessoa B:** Cadastro e Inativação/Ativação (11.3 e 11.4) → [prompts/pessoa-b-cadastro-status.md](prompts/pessoa-b-cadastro-status.md)
-
 ## Etapa 2: modelo de dados e classes de domínio
 
-[Enunciado da Etapa 2](docs/enunciado-etapa-2.md). Linguagem: C# (.NET 10). Banco: PostgreSQL.
+Linguagem: C# (.NET 10). Banco: PostgreSQL.
 
 | Entrega | Arquivo |
 |---|---|
@@ -32,10 +21,8 @@ O repositório reúne as etapas do trabalho final: as telas em HTML (Etapa 1), o
 | Script DDL | [banco/01-ddl.sql](banco/01-ddl.sql) |
 | Script de domínios (RNF0013) | [banco/02-dominios.sql](banco/02-dominios.sql) |
 | Diagrama de classes de domínio | [modelagem/diagramas/classes.png](modelagem/diagramas/classes.png) |
-| Diagramas de sequência do caso de uso | [consulta](modelagem/diagramas/seq-consulta.png), [visualização](modelagem/diagramas/seq-visualizacao.png), [inclusão](modelagem/diagramas/seq-inclusao.png), [alteração](modelagem/diagramas/seq-alteracao.png), [inativação e ativação](modelagem/diagramas/seq-inativacao-ativacao.png) |
+| Diagramas de sequência do caso de uso | [consulta](modelagem/diagramas/seq-consulta.png), [visualização](modelagem/diagramas/seq-visualizacao.png), [inclusão](modelagem/diagramas/seq-inclusao.png), [alteração](modelagem/diagramas/seq-alteracao.png), [inativação e ativação](modelagem/diagramas/seq-inativacao-ativacao.png), [entrada em estoque](modelagem/diagramas/seq-entrada-estoque.png) |
 | Classes de domínio | [backend/Fornecedores.Dominio/](backend/Fornecedores.Dominio/) |
-| Matriz de rastreabilidade | [modelagem/matriz-rastreabilidade.md](modelagem/matriz-rastreabilidade.md) |
-| Ambiguidades e decisões | [modelagem/ambiguidades-e-decisoes.md](modelagem/ambiguidades-e-decisoes.md) |
 
 Para criar o banco, execute os dois scripts em ordem:
 
@@ -122,30 +109,14 @@ Para usar o navegador já instalado em vez de baixar o Chromium, defina `PW_CHAN
 ## Estrutura do repositório
 
 ```
-docs/
-├── originais/                          Documentos oficiais (.docx) – fonte de verdade
-├── DRS_LES_2_2026.md                   DRS v0.7 convertido para Markdown
-├── UC_Manter_Cadastro_de_Fornecedores.md  Caso de uso CDU01 convertido para Markdown
-├── enunciado-atividade.md              Enunciado e escopo desta etapa
-├── divisao-tarefas.md                  Divisão entre as duas pessoas e checklist de entrega
-└── contrato-integracao.md              Estrutura, modelo, IDs e navegação combinados
-prompts/
-├── pessoa-a-busca-resultado.md
-├── pessoa-b-cadastro-status.md
-└── design-pencil.md                    Prompt usado para gerar o design
-design/
-├── telas-png/                          13 estados das telas (referência visual)
-├── telas-html/fornecedores.html        Exportação HTML/CSS do Pencil (só referência)
-└── fornecedores.pen                    Arquivo-fonte do design (pencil.dev)
-apresentacao/                           Apresentação com animações CSS (← → navega, R repete)
-apresentacao-final/                     Slides da apresentação final e vídeo da demonstração
-banco/                                  Scripts SQL de criação e de domínios
-modelagem/                              DER, diagrama de classes, rastreabilidade e decisões
 backend/
-├── Fornecedores.Dominio/               Classes de domínio (Etapa 2)
-└── Fornecedores.Web/                   Controllers, fachada, strategies e DAOs (Etapa 3)
+├── Fornecedores.Dominio/               Classes de domínio
+└── Fornecedores.Web/                   Controllers, fachada, strategies e DAOs
 src/                                    Telas (visão do MVC)
+banco/                                  Scripts SQL de criação e de domínios
 tests/                                  Testes end-to-end com Playwright
+modelagem/diagramas/                    DER, classes e sequências (.mmd e .png)
+apresentacao-final/                     Slides, vídeo da demonstração e o script que o grava
 ```
 
 ## Requisitos cobertos
@@ -154,5 +125,5 @@ tests/                                  Testes end-to-end com Playwright
 |---|---|
 | Requisitos funcionais | RF0081 Cadastrar, RF0082 Alterar, RF0083 Inativar, RF0084 Ativar, RF0085 Consultar |
 | Requisitos não funcionais | RNF0011 Tempo de resposta, RNF0012 Log, RNF0013 Domínios, RNF0081 Código de fornecedor |
-| Regras de negócio | RN0081 a RN0086 (a RN0086 com a entrada em estoque mínima da decisão D23) |
+| Regras de negócio | RN0081 a RN0086 (a RN0086 com uma entrada em estoque mínima) |
 | Critérios de aceite | CA01 a CA08 |

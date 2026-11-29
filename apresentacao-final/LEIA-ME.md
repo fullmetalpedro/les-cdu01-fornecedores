@@ -16,7 +16,7 @@ Abra `index.html` direto no navegador, com dois cliques. Não precisa de servido
 
 Os slides se ajustam a qualquer tamanho de janela e ficam sempre centralizados. As bolinhas no canto inferior direito mostram quantos passos o slide ainda tem. Clicar numa das cinco partes no rodapé leva ao primeiro slide daquela parte.
 
-No slide 2, clicar num item do roteiro leva o vídeo àquele trecho. No slide 12, clicar num diagrama amplia o diagrama.
+No slide 2, clicar num item do roteiro leva o vídeo àquele trecho, e o item 7 leva ao slide 3. Com o foco no vídeo, as setas controlam o vídeo; use PageDown ou o item 7 para seguir.
 
 | Slide | Item do roteiro da apresentação |
 |---|---|
@@ -26,7 +26,6 @@ No slide 2, clicar num item do roteiro leva o vídeo àquele trecho. No slide 12
 | 4 a 6 | 3. Código da Fachada: operações, percurso de uma requisição, erros até a tela |
 | 7 a 9 | 4. Código do DAO: consulta, gravação e transação, log |
 | 10 e 11 | 5. Inclusão de uma nova regra de negócio |
-| 12 | Diagramas de classes e de sequência (item 5 do pedido × realizado) |
 
 O slide 3 lê `banco-apos-demo.js`, que o script de gravação do vídeo gera com as consultas feitas no banco logo depois da demonstração.
 
@@ -48,11 +47,3 @@ O vídeo (`demo.mp4`, 2min37, 120 quadros por segundo) é gravado do sistema rea
    ```bash
    npx hyperframes render --fps 120 --quality delivery -o ../../demo.mp4
    ```
-
-## Pasta de entrega
-
-`python apresentacao-final/montar-entrega.py`, na raiz do repositório e com o PostgreSQL rodando, monta `ENTREGA_EG3/`:
-
-- `CDU01_codigo_e_banco.zip`: o código do commit atual e um dump do banco;
-- `CDU01_video_demonstracao.mp4`;
-- `CDU01_slides/`: os slides, que abrem com dois cliques em `index.html`.
