@@ -16,7 +16,7 @@ Abra `index.html` direto no navegador, com dois cliques. Não precisa de servido
 
 Os slides se ajustam a qualquer tamanho de janela e ficam sempre centralizados. As bolinhas no canto inferior direito mostram quantos passos o slide ainda tem. Clicar numa das cinco partes no rodapé leva ao primeiro slide daquela parte.
 
-No slide 2, clicar num item do roteiro leva o vídeo àquele trecho. No slide 12, clicar num diagrama amplia o diagrama.
+No slide 2, clicar num item do roteiro leva o vídeo àquele trecho, e o item 7 leva ao slide 3. Com o foco no vídeo, as setas controlam o vídeo; use PageDown ou o item 7 para seguir.
 
 | Slide | Item do roteiro da apresentação |
 |---|---|
@@ -26,7 +26,8 @@ No slide 2, clicar num item do roteiro leva o vídeo àquele trecho. No slide 12
 | 4 a 6 | 3. Código da Fachada: operações, percurso de uma requisição, erros até a tela |
 | 7 a 9 | 4. Código do DAO: consulta, gravação e transação, log |
 | 10 e 11 | 5. Inclusão de uma nova regra de negócio |
-| 12 | Diagramas de classes e de sequência (item 5 do pedido × realizado) |
+
+O roteiro da fala, dividido entre os dois apresentadores, está em [ROTEIRO.md](ROTEIRO.md).
 
 O slide 3 lê `banco-apos-demo.js`, que o script de gravação do vídeo gera com as consultas feitas no banco logo depois da demonstração.
 

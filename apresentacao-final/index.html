@@ -216,7 +216,7 @@ code.inline { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; 
     <div>
       <div class="kicker">CDU01 Manter Cadastro de Fornecedores · Engenharia de Software 3 · Pedro Paulo Sousa de Carlo e Pedro Araujo</div>
       <h2>O que foi pedido e o que foi entregue</h2>
-      <p class="sub">Os cinco itens do trabalho final, como o professor pediu, com a situação de cada um. Tudo o que está como feito aparece funcionando na demonstração.</p>
+      <p class="sub">Os cinco itens do trabalho final, como o professor pediu, com a situação de cada um. O que tem tela aparece funcionando no vídeo; a RN0086 e o RNF0011, que não têm tela, têm testes automatizados.</p>
     </div>
   </div>
 
@@ -243,7 +243,7 @@ code.inline { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; 
       <span class="num">3</span>
       <div class="item-titulo">Os fluxos de exceção E1 a E4</div>
       <div><span class="pill ok">Feito</span></div>
-      <div class="falta">Os quatro, verificados na tela e de novo no servidor. O E2 vale também para o CNPJ de um fornecedor inativo.</div>
+      <div class="falta">E1 e E4 verificados na tela e de novo no servidor; E2 no servidor, também para o CNPJ de um fornecedor inativo; E3 com a mensagem na busca.</div>
       <div class="falta nada">Nada</div>
     </div>
 
@@ -259,7 +259,7 @@ code.inline { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; 
       <span class="num">5</span>
       <div class="item-titulo">Os diagramas de classes e de sequência</div>
       <div><span class="pill ok">Feito</span></div>
-      <div class="falta">Diagrama de classes de domínio e seis diagramas de sequência, um por operação e um da entrada em estoque.</div>
+      <div class="falta">Diagrama de classes de domínio e seis de sequência: consulta, visualização, inclusão, alteração, inativação e ativação (juntas) e entrada em estoque.</div>
       <div class="falta nada">Nada</div>
     </div>
   </div>
@@ -624,7 +624,7 @@ VALUES (@data_hora, @usuario, @operacao, @fornecedor_codigo,
       </div>
     </div>
     <div class="a" style="--d:.4; display:flex; flex-direction:column; gap:14px">
-      <div class="kicker" style="margin:0">Linha real do log depois de uma inativação</div>
+      <div class="kicker" style="margin:0">Exemplo de linha do log: uma inativação gravada num teste</div>
       <div class="json"><span class="ch">data_hora</span>         2026-11-28 16:14:10-03
 <span class="ch">usuario</span>           Ana Souza
 <span class="ch">operacao</span>          INATIVACAO
@@ -667,7 +667,8 @@ VALUES (@data_hora, @usuario, @operacao, @fornecedor_codigo,
             : "CNPJ com dígitos verificadores inválidos.");
     }
 
-    // módulo 11 com pesos 2 a 9, da direita para a esquerda
+    // módulo 11 com pesos 2 a 9, da direita para a esquerda;
+    // no CNPJ alfanumérico, cada letra vale o código ASCII menos 48
     private static int Digito(string baseDoCnpj) { ... }
 }</script>
       </div>
